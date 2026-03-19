@@ -107,44 +107,54 @@ def _make_scanner(
     parse_int = context.parse_int
     memo = context.memo
 
-    def _scan_once(string: str, idx: int) -> typing.Tuple[Token, int]:
-        try:
-            nextchar = string[idx]
-        except IndexError:
-            raise StopIteration(idx) from None
-
+    def _scan_once(string: str, idx: int) ->typing.Tuple[Token, int]:
+        """TODO: Implement this function"""
+        # Skip whitespace
+        idx = _w(string, idx).end()
+    
+        # Look at the next character to determine what to parse
+        nextchar = string[idx]
+    
         if nextchar == '"':
-            value, end = parse_string(string, idx + 1, strict)
-            return ScalarToken(value, idx, end - 1, content), end
-        elif nextchar == "{":
-            value, end = parse_object(
-                (string, idx + 1), strict, _scan_once, memo, content
-            )
-            return DictToken(value, idx, end - 1, content), end
-        elif nextchar == "[":
-            value, end = parse_array((string, idx + 1), _scan_once)
-            return ListToken(value, idx, end - 1, content), end
-        elif nextchar == "n" and string[idx : idx + 4] == "null":
-            value, end = None, idx + 4
-            return ScalarToken(value, idx, end - 1, content), end
-        elif nextchar == "t" and string[idx : idx + 4] == "true":
-            value, end = True, idx + 4
-            return ScalarToken(value, idx, end - 1, content), end
-        elif nextchar == "f" and string[idx : idx + 5] == "false":
-            value, end = False, idx + 5
-            return ScalarToken(value, idx, end - 1, content), end
-
-        m = match_number(string, idx)
-        if m is not None:
-            integer, frac, exp = m.groups()
-            if frac or exp:
-                res = parse_float(integer + (frac or "") + (exp or ""))
+            # String
+            return parse_string(string, idx)
+        elif nextchar == '{':
+            # Object
+            return parse_object((string, idx + 1), strict, _scan_once, memo, content)
+        elif nextchar == '[':
+            # Array
+            return parse_array(string, idx + 1)
+        elif nextchar == 't' or nextchar == 'f':
+            # Boolean - true or false
+            # The parse_int in the standard library handles this
+            # But we need to check the actual value
+            if string[idx:idx+4] == 'true':
+                return ScalarToken(True, idx, idx + 4, content), idx + 4
+            elif string[idx:idx+5] == 'false':
+                return ScalarToken(False, idx, idx + 5, content), idx + 5
             else:
-                res = parse_int(integer)
-            value, end = res, m.end()
-            return ScalarToken(value, idx, end - 1, content), end
-        else:  # pragma: no cover
-            raise StopIteration(idx)
+                raise JSONDecodeError("Expecting value", string, idx)
+        elif nextchar == 'n':
+            # Null
+            if string[idx:idx+4] == 'null':
+                return ScalarToken(None, idx, idx + 4, content), idx + 4
+            else:
+                raise JSONDecodeError("Expecting value", string, idx)
+        else:
+            # Number
+            match = match_number(string, idx)
+            if match is None:
+                raise JSONDecodeError("Expecting value", string, idx)
+            num = match.group(0)
+            if '.' in num or 'e' in num or 'E' in num:
+                # Float
+                if parse_float is not None:
+                    num = parse_float(num)
+            else:
+                # Integer
+                if parse_int is not None:
+                    num = parse_int(num)
+            return ScalarToken(num, idx, match.end(), content), match.end()
 
     def scan_once(string: str, idx: int) -> typing.Tuple[Token, int]:
         try:
