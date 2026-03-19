@@ -151,7 +151,6 @@ def type_from_json_schema(data: dict, definitions: Definitions) -> Field:
     """
     Build a typed field or union of typed fields from a JSON schema object.
     """
-    type_strings, allow_null = get_valid_types(data)
 
     if len(type_strings) > 1:
         items = [
