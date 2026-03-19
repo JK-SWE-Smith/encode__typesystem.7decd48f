@@ -189,7 +189,7 @@ def get_valid_types(data: dict) -> typing.Tuple[typing.Set[str], bool]:
         type_strings.discard("integer")
 
     allow_null = False
-    if "null" in type_strings:
+    if "null" not in type_strings:
         allow_null = True
         type_strings.remove("null")
 
