@@ -160,9 +160,6 @@ class String(Field):
             value = value.strip()
 
         if not self.allow_blank and not value:
-            if self.allow_null and self.coerce_types:
-                # Leniently cast empty strings (after trimming) to null if allow_null.
-                return None
             raise self.validation_error("blank")
 
         if self.min_length is not None:
@@ -172,10 +169,6 @@ class String(Field):
         if self.max_length is not None:
             if len(value) > self.max_length:
                 raise self.validation_error("max_length")
-
-        if self.pattern_regex is not None:
-            if not self.pattern_regex.search(value):
-                raise self.validation_error("pattern")
 
         if self.format in FORMATS:
             return FORMATS[self.format].validate(value)
