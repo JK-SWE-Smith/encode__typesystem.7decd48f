@@ -73,7 +73,7 @@ class Field:
         return ValidationError(text=text, code=code)
 
     def get_error_text(self, code: str) -> str:
-        return self.errors[code].format(**self.__dict__)
+        return self.__dict__.get(code, self.errors[code]).format(**self.__dict__)
 
     def __or__(self, other: "Field") -> "Union":
         if isinstance(self, Union):
