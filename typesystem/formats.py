@@ -159,8 +159,6 @@ class DateTimeFormat(BaseFormat):
     def serialize(
         self, obj: typing.Optional[datetime.datetime]
     ) -> typing.Optional[str]:
-        if obj is None:
-            return None
 
         assert isinstance(obj, datetime.datetime)
 
