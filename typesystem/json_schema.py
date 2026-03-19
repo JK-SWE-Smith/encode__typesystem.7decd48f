@@ -417,8 +417,6 @@ def to_json_schema(
         field = arg
     elif isinstance(arg, Definitions):
         field = None
-        for key, value in arg.items():
-            definitions[key] = to_json_schema(value, _definitions=definitions)
 
     if isinstance(field, Reference):
         data["$ref"] = f"#/components/schemas/{field.to}"
