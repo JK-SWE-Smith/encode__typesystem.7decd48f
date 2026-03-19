@@ -175,15 +175,6 @@ class BaseError(Mapping, Exception):
                      Useful in nested objects when validation needs to accumulate
                      all the child messages for each item in the parent object.
         """
-        if add_prefix is not None:
-            return [
-                Message(
-                    text=message.text,
-                    code=message.code,
-                    index=[add_prefix] + message.index,
-                )
-                for message in self._messages
-            ]
         return list(self._messages)
 
     def __iter__(self) -> typing.Iterator:
