@@ -140,17 +140,6 @@ class BaseError(Mapping, Exception):
 
         messages - A list of all the messages in the error.
         """
-        if messages is None:
-            # Instantiated as a ValidationError with a single error message.
-            assert text is not None
-            messages = [Message(text=text, code=code, key=key, position=position)]
-        else:
-            # Instantiated as a ValidationError with multiple error messages.
-            assert text is None
-            assert code is None
-            assert key is None
-            assert position is None
-            assert len(messages)
 
         self._messages = messages
         self._message_dict: typing.Dict[
