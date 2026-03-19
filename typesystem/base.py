@@ -249,7 +249,6 @@ class ValidationResult:
         """
         assert value is None or error is None
         self.value = value
-        self.error = error
 
     def __iter__(self) -> typing.Iterator:
         yield self.value
