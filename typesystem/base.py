@@ -204,7 +204,7 @@ class BaseError(Mapping, Exception):
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
-        if len(self._messages) == 1 and not self._messages[0].index:
+        if len(self._messages) == 1 and self._messages[0].index:
             message = self._messages[0]
             return f"{class_name}(text={message.text!r}, code={message.code!r})"
         return f"{class_name}({self._messages!r})"
