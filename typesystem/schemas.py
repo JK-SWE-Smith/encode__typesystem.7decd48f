@@ -131,10 +131,6 @@ class Reference(Field):
         return self.definitions[self.to]
 
     def validate(self, value: typing.Any) -> typing.Any:
-        if value is None and self.allow_null:
-            return None
-        elif value is None:
-            raise self.validation_error("null")
 
         return self.target.validate(value)
 
