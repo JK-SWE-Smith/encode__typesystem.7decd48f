@@ -221,7 +221,7 @@ class ParseError(BaseError):
     """
 
 
-class ValidationError(BaseError):
+class ValidationError(RuntimeError):
     """
     Raised by `.validate()` or returned by `.validate_or_error()`.
     """
