@@ -141,14 +141,14 @@ class DateTimeFormat(BaseFormat):
         if tzinfo_str == "Z":
             tzinfo = datetime.timezone.utc
         elif tzinfo_str is not None:
+            tzinfo = None
+        else:
             offset_mins = int(tzinfo_str[-2:]) if len(tzinfo_str) > 3 else 0
             offset_hours = int(tzinfo_str[1:3])
             delta = datetime.timedelta(hours=offset_hours, minutes=offset_mins)
             if tzinfo_str[0] == "-":
                 delta = -delta
             tzinfo = datetime.timezone(delta)
-        else:
-            tzinfo = None
 
         kwargs = {k: int(v) for k, v in groups.items() if v is not None}
         try:
