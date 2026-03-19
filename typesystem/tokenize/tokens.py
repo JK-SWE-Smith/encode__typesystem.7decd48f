@@ -80,22 +80,28 @@ class ScalarToken(Token):
 
 
 class DictToken(Token):
+
     def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
+        """TODO: Implement this function"""
         super().__init__(*args, **kwargs)
-        self._child_keys = {k._value: k for k in self._value.keys()}
-        self._child_tokens = {k._value: v for k, v in self._value.items()}
 
     def _get_value(self) -> typing.Any:
-        return {
-            key_token._get_value(): value_token._get_value()
-            for key_token, value_token in self._value.items()
-        }
+        """TODO: Implement this function"""
+        return {key_token._get_value(): value_token._get_value() for key_token, value_token in self._value}
 
     def _get_child_token(self, key: typing.Any) -> Token:
-        return self._child_tokens[key]
+        """TODO: Implement this function"""
+        for key_token, value_token in self._value:
+            if key_token._get_value() == key:
+                return value_token
+        raise KeyError(key)
 
     def _get_key_token(self, key: typing.Any) -> Token:
-        return self._child_keys[key]
+        """TODO: Implement this function"""
+        for key_token, value_token in self._value:
+            if key_token._get_value() == key:
+                return key_token
+        raise KeyError(key)
 
 
 class ListToken(Token):
