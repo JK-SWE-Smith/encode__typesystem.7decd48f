@@ -23,7 +23,7 @@ class Schema(Field):
         self.required = [
             key
             for key, field in fields.items()
-            if not (field.read_only or field.has_default())
+            if not field.read_only or field.has_default()
         ]
 
     def validate(self, value: typing.Any) -> typing.Any:
