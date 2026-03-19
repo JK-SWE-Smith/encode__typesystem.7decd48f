@@ -195,22 +195,20 @@ class UUIDFormat(BaseFormat):
 
 
 class EmailFormat(BaseFormat):
-    errors = {"format": "Must be a valid email format."}
+    errors = {'format': 'Must be a valid email format.'}
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return False
+        return isinstance(value, str)
 
     def validate(self, value: str) -> str:
         match = EMAIL_REGEX.match(value)
         if not match:
             raise self.validation_error("format")
-
         return value
 
     def serialize(self, obj: typing.Optional[str]) -> typing.Optional[str]:
         if obj is None:
             return None
-
         return obj
 
 
