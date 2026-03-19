@@ -116,7 +116,7 @@ class TimeFormat(BaseFormat):
 
         assert isinstance(obj, datetime.time)
 
-        return obj.isoformat()
+        return obj
 
 
 class DateTimeFormat(BaseFormat):
