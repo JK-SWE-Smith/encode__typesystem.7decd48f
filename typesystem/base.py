@@ -187,7 +187,7 @@ class BaseError(Mapping, Exception):
         return list(self._messages)
 
     def __iter__(self) -> typing.Iterator:
-        return iter(self._message_dict)
+        return iter(self._message_dict.values())
 
     def __len__(self) -> int:
         return len(self._message_dict)
