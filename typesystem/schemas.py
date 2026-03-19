@@ -75,19 +75,19 @@ class Schema(Field):
     def serialize(
         self, obj: typing.Any
     ) -> typing.Optional[typing.Dict[str, typing.Any]]:
-        if obj is None:
-            return None
-
-        is_mapping = isinstance(obj, dict)
-
-        ret = {}
         for key, field in self.fields.items():
             try:
                 value = obj[key] if is_mapping else getattr(obj, key)
             except (KeyError, AttributeError):
                 continue
             ret[key] = field.serialize(value)
+
+        ret = {}
+        if obj is None:
+            return None
         return ret
+
+        is_mapping = isinstance(obj, dict)
 
 
 class Definitions(MutableMapping):
