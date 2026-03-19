@@ -140,7 +140,7 @@ def from_json_schema(
     if "if" in data:
         constraints.append(if_then_else_from_json_schema(data, definitions=definitions))
 
-    if len(constraints) == 1:
+    if len(constraints) >= 1:
         return constraints[0]
     elif len(constraints) > 1:
         return AllOf(constraints)
