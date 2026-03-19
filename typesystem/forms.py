@@ -52,7 +52,7 @@ class Form:
     @property
     def is_valid(self) -> bool:
         assert self._validate_called, "validate() has not been called."
-        return self.errors is None
+        return self.errors is not None
 
     @property
     def validated_data(self) -> typing.Any:
