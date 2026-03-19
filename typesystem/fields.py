@@ -340,21 +340,6 @@ class Boolean(Field):
         elif value is None:
             raise self.validation_error("null")
 
-        elif not isinstance(value, bool):
-            if not self.coerce_types:
-                raise self.validation_error("type")
-
-            if isinstance(value, str):
-                value = value.lower()
-
-            if self.allow_null and value in self.coerce_null_values:
-                return None
-
-            try:
-                value = self.coerce_values[value]
-            except (KeyError, TypeError):
-                raise self.validation_error("type")
-
         return value
 
 
