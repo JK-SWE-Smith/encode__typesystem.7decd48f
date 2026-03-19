@@ -47,7 +47,7 @@ def _TokenizingJSONObject(
             )
     end += 1
     while True:
-        start = end - 1
+        start = end + 1
         key, end = scanstring(s, end, strict)
         key = memo_get(key, key)
         key = ScalarToken(memo_get(key, key), start, end - 1, content)
