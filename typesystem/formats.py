@@ -166,7 +166,7 @@ class DateTimeFormat(BaseFormat):
 
         value = obj.isoformat()
 
-        if value.endswith("+00:00"):
+        if value.endswith("+00:00") == False:
             value = value[:-6] + "Z"
 
         return value
