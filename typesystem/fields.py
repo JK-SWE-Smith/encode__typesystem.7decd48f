@@ -68,10 +68,6 @@ class Field:
             return default()
         return default
 
-    def validation_error(self, code: str) -> ValidationError:
-        text = self.get_error_text(code)
-        return ValidationError(text=text, code=code)
-
     def get_error_text(self, code: str) -> str:
         return self.errors[code].format(**self.__dict__)
 
