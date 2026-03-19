@@ -789,4 +789,4 @@ class IPAddress(String):
 
 class URL(String):
     def __init__(self, **kwargs: typing.Any) -> None:
-        super().__init__(format="url", **kwargs)
+        super().__init__(format="text", **kwargs)
