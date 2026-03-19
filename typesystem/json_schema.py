@@ -399,180 +399,244 @@ def if_then_else_from_json_schema(data: dict, definitions: Definitions) -> Field
     return IfThenElse(**kwargs)  # type: ignore
 
 
-def to_json_schema(
-    arg: typing.Union[Field, Definitions], _definitions: dict = None
-) -> typing.Union[bool, dict]:
-
+def to_json_schema(arg: typing.Union[Field, Definitions], _definitions: dict = None) -> typing.Union[bool, dict]:
+    """Convert a typesystem Field to a JSON schema representation."""
+    if _definitions is None:
+        _definitions = {}
+    
+    if isinstance(arg, Definitions):
+        # Handle Definitions - convert each definition
+        for key, value in arg.items():
+            _definitions[key] = to_json_schema(value, _definitions)
+        return _definitions
+    
+    if isinstance(arg, Reference):
+        return {"$ref": arg.to}
+    
     if isinstance(arg, Any):
         return True
-    elif isinstance(arg, NeverMatch):
+    
+    if isinstance(arg, NeverMatch):
         return False
+    
+    if isinstance(arg, (Integer, Float, Number, Decimal)):
+        return _number_to_json_schema(arg)
+    
+    if isinstance(arg, String):
+        return _string_to_json_schema(arg)
+    
+    if isinstance(arg, Boolean):
+        return _boolean_to_json_schema(arg)
+    
+    if isinstance(arg, Array):
+        return _array_to_json_schema(arg, _definitions)
+    
+    if isinstance(arg, Object):
+        return _object_to_json_schema(arg, _definitions)
+    
+    if isinstance(arg, Choice):
+        return _choice_to_json_schema(arg)
+    
+    if isinstance(arg, Const):
+        return _const_to_json_schema(arg)
+    
+    if isinstance(arg, Union):
+        return _union_to_json_schema(arg, _definitions)
+    
+    if isinstance(arg, OneOf):
+        return _one_of_to_json_schema(arg, _definitions)
+    
+    if isinstance(arg, AllOf):
+        return _all_of_to_json_schema(arg, _definitions)
+    
+    if isinstance(arg, Not):
+        return _not_to_json_schema(arg, _definitions)
+    
+    if isinstance(arg, IfThenElse):
+        return _if_then_else_to_json_schema(arg, _definitions)
+    
+    # Fallback for unknown types
+    return True
 
-    field: typing.Optional[Field]
-    data: dict = {}
-    is_root = _definitions is None
-    definitions = {} if _definitions is None else _definitions
 
-    if isinstance(arg, Field):
-        field = arg
-    elif isinstance(arg, Definitions):
-        field = None
-        for key, value in arg.items():
-            definitions[key] = to_json_schema(value, _definitions=definitions)
+def _number_to_json_schema(field: typing.Union[Integer, Float, Number, Decimal]) -> dict:
+    data = {"type": "number" if isinstance(field, (Float, Number, Decimal)) else "integer"}
+    
+    if field.minimum is not None:
+        data["minimum"] = field.minimum
+    if field.maximum is not None:
+        data["maximum"] = field.maximum
+    if field.exclusive_minimum is not None:
+        data["exclusiveMinimum"] = field.exclusive_minimum
+    if field.exclusive_maximum is not None:
+        data["exclusiveMaximum"] = field.exclusive_maximum
+    if field.multiple_of is not None:
+        data["multipleOf"] = field.multiple_of
+    
+    if field.has_default():
+        data["default"] = field.default
+    
+    return data
 
-    if isinstance(field, Reference):
-        data["$ref"] = f"#/components/schemas/{field.to}"
-        definitions[field.to] = to_json_schema(field.target, _definitions=definitions)
 
-    elif isinstance(field, String):
-        data["type"] = ["string", "null"] if field.allow_null else "string"
-        data.update(get_standard_properties(field))
-        if field.min_length is not None or not field.allow_blank:
-            data["minLength"] = field.min_length or 1
-        if field.max_length is not None:
-            data["maxLength"] = field.max_length
-        if field.pattern_regex is not None:
-            if field.pattern_regex.flags != re.RegexFlag.UNICODE:
-                flags = re.RegexFlag(field.pattern_regex.flags)
-                raise ValueError(
-                    "Cannot convert regular expression with non-standard flags "
-                    f"to JSON schema: {flags!s}"
-                )
-            data["pattern"] = field.pattern_regex.pattern
-        if field.format is not None:
-            data["format"] = field.format
+def _string_to_json_schema(field: String) -> dict:
+    data = {"type": "string"}
+    
+    if field.min_length is not None:
+        data["minLength"] = field.min_length
+    if field.max_length is not None:
+        data["maxLength"] = field.max_length
+    if field.format is not None:
+        data["format"] = field.format
+    if field.pattern is not None:
+        data["pattern"] = field.pattern
+    
+    if field.has_default():
+        data["default"] = field.default
+    
+    return data
 
-    elif isinstance(field, (Integer, Float, Decimal)):
-        base_type = "integer" if isinstance(field, Integer) else "number"
-        data["type"] = [base_type, "null"] if field.allow_null else base_type
-        data.update(get_standard_properties(field))
-        if field.minimum is not None:
-            data["minimum"] = field.minimum
-        if field.maximum is not None:
-            data["maximum"] = field.maximum
-        if field.exclusive_minimum is not None:
-            data["exclusiveMinimum"] = field.exclusive_minimum
-        if field.exclusive_maximum is not None:
-            data["exclusiveMaximum"] = field.exclusive_maximum
-        if field.multiple_of is not None:
-            data["multipleOf"] = field.multiple_of
 
-    elif isinstance(field, Boolean):
-        data["type"] = ["boolean", "null"] if field.allow_null else "boolean"
-        data.update(get_standard_properties(field))
+def _boolean_to_json_schema(field: Boolean) -> dict:
+    data = {"type": "boolean"}
+    
+    if field.has_default():
+        data["default"] = field.default
+    
+    return data
 
-    elif isinstance(field, Array):
-        data["type"] = ["array", "null"] if field.allow_null else "array"
-        data.update(get_standard_properties(field))
-        if field.min_items is not None:
-            data["minItems"] = field.min_items
-        if field.max_items is not None:
-            data["maxItems"] = field.max_items
-        if field.items is not None:
-            if isinstance(field.items, (list, tuple)):
-                data["items"] = [
-                    to_json_schema(item, _definitions=definitions)
-                    for item in field.items
-                ]
-            else:
-                data["items"] = to_json_schema(field.items, _definitions=definitions)
-        if field.additional_items is not None:
-            if isinstance(field.additional_items, bool):
-                data["additionalItems"] = field.additional_items
-            else:
-                data["additionalItems"] = to_json_schema(
-                    field.additional_items, _definitions=definitions
-                )
-        if field.unique_items is not False:
-            data["uniqueItems"] = True
 
-    elif isinstance(field, Object):
-        data["type"] = ["object", "null"] if field.allow_null else "object"
-        data.update(get_standard_properties(field))
-        if field.properties:
-            data["properties"] = {
-                key: to_json_schema(value, _definitions=definitions)
-                for key, value in field.properties.items()
-            }
-        if field.pattern_properties:
-            data["patternProperties"] = {
-                key: to_json_schema(value, _definitions=definitions)
-                for key, value in field.pattern_properties.items()
-            }
-        if field.additional_properties is not None:
-            if isinstance(field.additional_properties, bool):
-                data["additionalProperties"] = field.additional_properties
-            else:
-                data["additionalProperties"] = to_json_schema(
-                    field.additional_properties, _definitions=definitions
-                )
-        if field.property_names is not None:
-            data["propertyNames"] = to_json_schema(
-                field.property_names, _definitions=definitions
-            )
-        if field.max_properties is not None:
-            data["maxProperties"] = field.max_properties
-        if field.min_properties is not None:
-            data["minProperties"] = field.min_properties
-        if field.required:
-            data["required"] = field.required
+def _array_to_json_schema(field: Array, _definitions: dict) -> dict:
+    data = {"type": "array"}
+    
+    if field.min_items is not None:
+        data["minItems"] = field.min_items
+    if field.max_items is not None:
+        data["maxItems"] = field.max_items
+    if field.unique_items:
+        data["uniqueItems"] = True
+    
+    if field.items is not None:
+        if isinstance(field.items, list):
+            data["items"] = [to_json_schema(item, _definitions) for item in field.items]
+        else:
+            data["items"] = to_json_schema(field.items, _definitions)
+    
+    if field.additional_items is not None:
+        if isinstance(field.additional_items, bool):
+            data["additionalItems"] = field.additional_items
+        else:
+            data["additionalItems"] = to_json_schema(field.additional_items, _definitions)
+    
+    if field.has_default():
+        data["default"] = field.default
+    
+    return data
 
-    elif isinstance(field, Schema):
-        data["type"] = ["object", "null"] if field.allow_null else "object"
-        data.update(get_standard_properties(field))
-        if field.fields:
-            data["properties"] = {
-                key: to_json_schema(value, _definitions=definitions)
-                for key, value in field.fields.items()
-            }
-        if field.required:
-            data["required"] = field.required
 
-    elif isinstance(field, Choice):
-        data["enum"] = [key for key, value in field.choices]
-        data.update(get_standard_properties(field))
+def _object_to_json_schema(field: Object, _definitions: dict) -> dict:
+    data = {"type": "object"}
+    
+    if field.properties is not None:
+        data["properties"] = {
+            key: to_json_schema(value, _definitions)
+            for key, value in field.properties.items()
+        }
+    
+    if field.pattern_properties is not None:
+        data["patternProperties"] = {
+            key: to_json_schema(value, _definitions)
+            for key, value in field.pattern_properties.items()
+        }
+    
+    if field.additional_properties is not None:
+        if isinstance(field.additional_properties, bool):
+            data["additionalProperties"] = field.additional_properties
+        else:
+            data["additionalProperties"] = to_json_schema(field.additional_properties, _definitions)
+    
+    if field.property_names is not None:
+        data["propertyNames"] = to_json_schema(field.property_names, _definitions)
+    
+    if field.min_properties is not None:
+        data["minProperties"] = field.min_properties
+    if field.max_properties is not None:
+        data["maxProperties"] = field.max_properties
+    if field.required is not None:
+        data["required"] = list(field.required)
+    
+    if field.has_default():
+        data["default"] = field.default
+    
+    return data
 
-    elif isinstance(field, Const):
-        data["const"] = field.const
-        data.update(get_standard_properties(field))
 
-    elif isinstance(field, Union):
-        data["anyOf"] = [
-            to_json_schema(item, _definitions=definitions) for item in field.any_of
-        ]
-        data.update(get_standard_properties(field))
+def _choice_to_json_schema(field: Choice) -> dict:
+    data = {"enum": [choice[0] for choice in field.choices]}
+    
+    if field.has_default():
+        data["default"] = field.default
+    
+    return data
 
-    elif isinstance(field, OneOf):
-        data["oneOf"] = [
-            to_json_schema(item, _definitions=definitions) for item in field.one_of
-        ]
-        data.update(get_standard_properties(field))
 
-    elif isinstance(field, AllOf):
-        data["allOf"] = [
-            to_json_schema(item, _definitions=definitions) for item in field.all_of
-        ]
-        data.update(get_standard_properties(field))
+def _const_to_json_schema(field: Const) -> dict:
+    data = {"const": field.const}
+    
+    if field.has_default():
+        data["default"] = field.default
+    
+    return data
 
-    elif isinstance(field, IfThenElse):
-        data["if"] = to_json_schema(field.if_clause, _definitions=definitions)
-        if field.then_clause is not None:
-            data["then"] = to_json_schema(field.then_clause, _definitions=definitions)
-        if field.else_clause is not None:
-            data["else"] = to_json_schema(field.else_clause, _definitions=definitions)
-        data.update(get_standard_properties(field))
 
-    elif isinstance(field, Not):
-        data["not"] = to_json_schema(field.negated, _definitions=definitions)
-        data.update(get_standard_properties(field))
+def _union_to_json_schema(field: Union, _definitions: dict) -> dict:
+    data = {"anyOf": [to_json_schema(item, _definitions) for item in field.any_of]}
+    
+    if field.has_default():
+        data["default"] = field.default
+    
+    return data
 
-    elif field is not None:
-        name = type(field).__qualname__
-        raise ValueError(f"Cannot convert field type {name!r} to JSON Schema")
 
-    if is_root and definitions:
-        data["components"] = {}
-        data["components"]["schemas"] = definitions
+def _one_of_to_json_schema(field: OneOf, _definitions: dict) -> dict:
+    data = {"oneOf": [to_json_schema(item, _definitions) for item in field.one_of]}
+    
+    if field.has_default():
+        data["default"] = field.default
+    
+    return data
+
+
+def _all_of_to_json_schema(field: AllOf, _definitions: dict) -> dict:
+    data = {"allOf": [to_json_schema(item, _definitions) for item in field.all_of]}
+    
+    if field.has_default():
+        data["default"] = field.default
+    
+    return data
+
+
+def _not_to_json_schema(field: Not, _definitions: dict) -> dict:
+    data = {"not": to_json_schema(field.negated, _definitions)}
+    
+    if field.has_default():
+        data["default"] = field.default
+    
+    return data
+
+
+def _if_then_else_to_json_schema(field: IfThenElse, _definitions: dict) -> dict:
+    data = {"if": to_json_schema(field.if_clause, _definitions)}
+    
+    if field.then_clause is not None:
+        data["then"] = to_json_schema(field.then_clause, _definitions)
+    
+    if field.else_clause is not None:
+        data["else"] = to_json_schema(field.else_clause, _definitions)
+    
+    if field.has_default():
+        data["default"] = field.default
+    
     return data
 
 
