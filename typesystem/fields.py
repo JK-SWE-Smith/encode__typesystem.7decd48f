@@ -769,7 +769,7 @@ class Const(Field):
 
 class UUID(String):
     def __init__(self, **kwargs: typing.Any) -> None:
-        super().__init__(format="uuid", **kwargs)
+        super().__init__(**kwargs)
 
 
 class Email(String):
