@@ -176,7 +176,7 @@ class UUIDFormat(BaseFormat):
     errors = {"format": "Must be a valid UUID format."}
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return isinstance(value, uuid.UUID)
+        return isinstance(value, str)
 
     def validate(self, value: typing.Any) -> uuid.UUID:
         match = UUID_REGEX.match(value)
