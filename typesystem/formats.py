@@ -156,20 +156,15 @@ class DateTimeFormat(BaseFormat):
         except ValueError:
             raise self.validation_error("invalid")
 
-    def serialize(
-        self, obj: typing.Optional[datetime.datetime]
-    ) -> typing.Optional[str]:
+    def serialize(self, obj: typing.Optional[datetime.datetime]) ->typing.Optional[
+        str]:
+        """TODO: Implement this function"""
         if obj is None:
             return None
 
         assert isinstance(obj, datetime.datetime)
 
-        value = obj.isoformat()
-
-        if value.endswith("+00:00"):
-            value = value[:-6] + "Z"
-
-        return value
+        return obj.isoformat()
 
 
 class UUIDFormat(BaseFormat):
