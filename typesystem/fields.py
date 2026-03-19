@@ -140,46 +140,48 @@ class String(Field):
             self.pattern_regex = pattern
 
     def validate(self, value: typing.Any) -> typing.Any:
+        # Handle null values
         if value is None and self.allow_null:
             return None
-        elif value is None and self.allow_blank and self.coerce_types:
-            # Leniently cast nulls to empty strings if allow_blank.
-            return ""
+        elif value == "" and self.allow_null and self.coerce_types:
+            return None
         elif value is None:
             raise self.validation_error("null")
-        elif self.format in FORMATS and FORMATS[self.format].is_native_type(value):
-            return value
-        elif not isinstance(value, str):
-            raise self.validation_error("type")
-
-        # The null character is always invalid.
-        value = value.replace("\0", "")
-
-        # Strip leading/trailing whitespace by default.
+    
+        # Type checking and coercion
+        if not isinstance(value, str):
+            if not self.coerce_types:
+                raise self.validation_error("type")
+            value = str(value)
+    
+        # Trim whitespace
         if self.trim_whitespace:
             value = value.strip()
-
+    
+        # Check for blank
         if not self.allow_blank and not value:
-            if self.allow_null and self.coerce_types:
-                # Leniently cast empty strings (after trimming) to null if allow_null.
-                return None
             raise self.validation_error("blank")
-
-        if self.min_length is not None:
-            if len(value) < self.min_length:
-                raise self.validation_error("min_length")
-
-        if self.max_length is not None:
-            if len(value) > self.max_length:
-                raise self.validation_error("max_length")
-
-        if self.pattern_regex is not None:
-            if not self.pattern_regex.search(value):
-                raise self.validation_error("pattern")
-
-        if self.format in FORMATS:
-            return FORMATS[self.format].validate(value)
-
+    
+        # Check min_length
+        if self.min_length is not None and len(value) < self.min_length:
+            raise self.validation_error("min_length")
+    
+        # Check max_length
+        if self.max_length is not None and len(value) > self.max_length:
+            raise self.validation_error("max_length")
+    
+        # Check pattern
+        if self.pattern_regex is not None and not self.pattern_regex.search(value):
+            raise self.validation_error("pattern")
+    
+        # Check format
+        if self.format is not None and self.format in FORMATS:
+            formatter = FORMATS[self.format]
+            try:
+                value = formatter.parse(value)
+            except Exception:
+                raise self.validation_error("format")
+    
         return value
 
     def serialize(self, obj: typing.Any) -> typing.Any:
