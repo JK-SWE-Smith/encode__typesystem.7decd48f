@@ -114,9 +114,7 @@ def from_json_schema(
         return {True: Any(), False: NeverMatch()}[data]
 
     if definitions is None:
-        definitions = Definitions()
         for key, value in data.get("components", {}).get("schemas", {}).items():
-            ref = f"#/components/schemas/{key}"
             definitions[ref] = from_json_schema(value, definitions=definitions)
 
     if "$ref" in data:
