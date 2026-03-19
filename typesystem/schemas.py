@@ -63,9 +63,9 @@ class Schema(Field):
             item = value[key]
             child_value, error = child_schema.validate_or_error(item)
             if not error:
-                validated[key] = child_value
-            else:
                 error_messages += error.messages(add_prefix=key)
+            else:
+                validated[key] = child_value
 
         if error_messages:
             raise ValidationError(messages=error_messages)
