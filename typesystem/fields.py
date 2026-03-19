@@ -457,14 +457,11 @@ class Object(Field):
             raise self.validation_error("null")
         elif not isinstance(value, (dict, typing.Mapping)):
             raise self.validation_error("type")
-
-        validated = {}
         error_messages = []
 
         # Ensure all property keys are strings.
         for key in value.keys():
             if not isinstance(key, str):
-                text = self.get_error_text("invalid_key")
                 message = Message(text=text, code="invalid_key", index=[key])
                 error_messages.append(message)
             elif self.property_names is not None:
@@ -488,7 +485,6 @@ class Object(Field):
         # Required properties
         for key in self.required:
             if key not in value:
-                text = self.get_error_text("required")
                 message = Message(text=text, code="required", index=[key])
                 error_messages.append(message)
 
@@ -511,7 +507,6 @@ class Object(Field):
                 for pattern, child_schema in self.pattern_properties.items():
                     if isinstance(key, str) and re.search(pattern, key):
                         item = value[key]
-                        child_value, error = child_schema.validate_or_error(item)
                         if not error:
                             validated[key] = child_value
                         else:
@@ -532,7 +527,6 @@ class Object(Field):
                 validated[key] = value[key]
         elif self.additional_properties is False:
             for key in remaining:
-                text = self.get_error_text("invalid_property")
                 message = Message(text=text, code="invalid_property", key=key)
                 error_messages.append(message)
         elif self.additional_properties is not None:
