@@ -61,45 +61,25 @@ class Form:
     def render_fields(self) -> str:
         values = self.data if self.errors else self.values
         errors = self.errors
-
-        html = ""
         for field_name, field in self.schema.fields.items():
             if field.read_only:
                 continue
             value = None if values is None else values.get(field_name)
-            error = None if errors is None else errors.get(field_name)
             html += self.render_field(
                 field_name=field_name, field=field, value=value, error=error
             )
         return html
 
-    def render_field(
-        self,
-        *,
-        field_name: str,
-        field: Field,
-        value: typing.Any = None,
-        error: str = None,
-    ) -> str:
-        field_id = field_name.replace("_", "-")
-        label = field.title or field_name
-        allow_empty = field.allow_null or getattr(field, "allow_blank", False)
-        required = not field.has_default() and not allow_empty
-        input_type = self.input_type_for_field(field)
+    def render_field(self, *, field_name: str, field: Field, value: typing.Any=None, error: str=None) -> str:
         template_name = self.template_for_field(field)
+        input_type = self.input_type_for_field(field)
         template = self.env.get_template(template_name)
-        value = "" if input_type == "password" else value
         return template.render(
-            {
-                "field_id": field_id,
-                "field_name": field_name,
-                "field": field,
-                "label": label,
-                "required": required,
-                "input_type": input_type,
-                "value": value,
-                "error": error,
-            }
+            field_name=field_name,
+            field=field,
+            value=value,
+            error=error,
+            input_type=input_type,
         )
 
     def template_for_field(self, field: Field) -> str:
