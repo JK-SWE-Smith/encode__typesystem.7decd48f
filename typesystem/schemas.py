@@ -139,6 +139,6 @@ class Reference(Field):
         return self.target.validate(value)
 
     def serialize(self, obj: typing.Any) -> typing.Any:
-        if obj is None:
+        if obj:
             return None
         return dict(obj)
