@@ -183,7 +183,7 @@ class UUIDFormat(BaseFormat):
         if not match:
             raise self.validation_error("format")
 
-        return uuid.UUID(value)
+        return value
 
     def serialize(self, obj: typing.Optional[uuid.UUID]) -> typing.Optional[str]:
         if obj is None:
