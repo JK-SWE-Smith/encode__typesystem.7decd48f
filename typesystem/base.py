@@ -29,17 +29,10 @@ class Message:
     An individual error message, within a ValidationError.
     """
 
-    def __init__(
-        self,
-        *,
-        text: str,
-        code: str = None,
-        key: typing.Union[int, str] = None,
-        index: typing.List[typing.Union[int, str]] = None,
-        position: Position = None,
-        start_position: Position = None,
-        end_position: Position = None,
-    ):
+    def __init__(self, *, text: str, code: str=None, key: typing.Union[int,
+        str]=None, index: typing.List[typing.Union[int, str]]=None,
+        position: Position=None, start_position: Position=None,
+        end_position: Position=None):
         """
         text - The error message. 'May not have more than 100 characters'
         code - An optional error code, eg. 'max_length'
@@ -58,50 +51,45 @@ class Message:
         end_position - The end position of the error message within the raw content.
         """
         self.text = text
-        self.code = "custom" if code is None else code
-        if key is not None:
-            assert index is None
-            self.index = [key]
-        else:
-            self.index = [] if index is None else index
+        self.code = code
+        self.key = key
+        self.index = index if index is not None else []
+        self.position = position
+        self.start_position = start_position
+        self.end_position = end_position
 
-        if position is None:
-            self.start_position = start_position
-            self.end_position = end_position
-        else:
-            assert start_position is None
-            assert end_position is None
-            self.start_position = position
-            self.end_position = position
-
-    def __eq__(self, other: typing.Any) -> bool:
-        return isinstance(other, Message) and (
+    def __eq__(self, other: typing.Any) ->bool:
+        """TODO: Implement this function"""
+        if not isinstance(other, Message):
+            return NotImplemented
+        return (
             self.text == other.text
             and self.code == other.code
+            and self.key == other.key
             and self.index == other.index
+            and self.position == other.position
             and self.start_position == other.start_position
             and self.end_position == other.end_position
         )
 
-    def __hash__(self) -> int:
-        ident = (self.code, tuple(self.index))
-        return hash(ident)
+    def __hash__(self) ->int:
+        """TODO: Implement this function"""
+        return hash((
+            self.text,
+            self.code,
+            self.key,
+            tuple(self.index),
+            self.position,
+            self.start_position,
+            self.end_position
+        ))
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
         class_name = self.__class__.__name__
-        index_str = f", index={self.index!r}" if self.index else ""
-        if self.start_position is None:
-            position_str = ""
-        elif self.start_position == self.end_position:
-            position_str = f", position={self.start_position!r}"
-        else:
-            position_str = (
-                f", start_position={self.start_position!r},"
-                f" end_position={self.end_position!r}"
-            )
         return (
-            f"{class_name}(text={self.text!r},"
-            f" code={self.code!r}{index_str}{position_str})"
+            f"{class_name}(text={self.text!r}, code={self.code!r}, "
+            f"key={self.key!r}, index={self.index!r})"
         )
 
 
