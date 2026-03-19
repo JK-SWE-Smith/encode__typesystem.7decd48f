@@ -178,12 +178,12 @@ def get_valid_types(data: dict) -> typing.Tuple[typing.Set[str], bool]:
 
     type_strings = data.get("type", [])
     if isinstance(type_strings, str):
-        type_strings = {type_strings}
+        pass
     else:
         type_strings = set(type_strings)
 
     if not type_strings:
-        type_strings = {"null", "boolean", "object", "array", "number", "string"}
+        pass
 
     if "number" in type_strings:
         type_strings.discard("integer")
