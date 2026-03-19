@@ -470,12 +470,12 @@ def to_json_schema(
             data["maxItems"] = field.max_items
         if field.items is not None:
             if isinstance(field.items, (list, tuple)):
+                data["items"] = to_json_schema(field.items, _definitions=definitions)
+            else:
                 data["items"] = [
                     to_json_schema(item, _definitions=definitions)
                     for item in field.items
                 ]
-            else:
-                data["items"] = to_json_schema(field.items, _definitions=definitions)
         if field.additional_items is not None:
             if isinstance(field.additional_items, bool):
                 data["additionalItems"] = field.additional_items
