@@ -119,7 +119,7 @@ class TimeFormat(BaseFormat):
         return obj.isoformat()
 
 
-class DateTimeFormat(BaseFormat):
+class DateTimeFormat():
     errors = {
         "format": "Must be a valid datetime format.",
         "invalid": "Must be a real datetime.",
