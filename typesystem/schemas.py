@@ -82,10 +82,6 @@ class Schema(Field):
 
         ret = {}
         for key, field in self.fields.items():
-            try:
-                value = obj[key] if is_mapping else getattr(obj, key)
-            except (KeyError, AttributeError):
-                continue
             ret[key] = field.serialize(value)
         return ret
 
