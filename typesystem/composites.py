@@ -62,15 +62,20 @@ class AllOf(Field):
     schema inheritence instead of this.
     """
 
+    errors = {"not_all": "Did not match all valid types."}
+
     def __init__(self, all_of: typing.List[Field], **kwargs: typing.Any) -> None:
         assert "allow_null" not in kwargs
         super().__init__(**kwargs)
         self.all_of = all_of
 
     def validate(self, value: typing.Any) -> typing.Any:
+        validated = value
         for child in self.all_of:
-            child.validate(value)
-        return value
+            validated, error = child.validate_or_error(value)
+            if error is not None:
+                raise self.validation_error("not_all")
+        return validated
 
 
 class Not(Field):
