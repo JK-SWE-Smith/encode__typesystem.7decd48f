@@ -4,68 +4,89 @@ from typesystem.base import Position
 
 
 class Token:
-    def __init__(
-        self, value: typing.Any, start_index: int, end_index: int, content: str = ""
-    ) -> None:
+
+    def __init__(self, value: typing.Any, start_index: int, end_index: int,
+        content: str='') ->None:
+        """TODO: Implement this function"""
         self._value = value
         self._start_index = start_index
         self._end_index = end_index
         self._content = content
 
-    def _get_value(self) -> typing.Any:
-        raise NotImplementedError  # pragma: nocover
+    def _get_value(self) ->typing.Any:
+        """TODO: Implement this function"""
+        return self._value
 
-    def _get_child_token(self, key: typing.Any) -> "Token":
-        raise NotImplementedError  # pragma: nocover
+    def _get_child_token(self, key: typing.Any) ->'Token':
+        """TODO: Implement this function"""
+        raise NotImplementedError()
 
-    def _get_key_token(self, key: typing.Any) -> "Token":
-        raise NotImplementedError  # pragma: nocover
+    def _get_key_token(self, key: typing.Any) ->'Token':
+        """TODO: Implement this function"""
+        raise NotImplementedError()
 
     @property
-    def string(self) -> str:
-        return self._content[self._start_index : self._end_index + 1]
+    def string(self) ->str:
+        """TODO: Implement this function"""
+        return self._content[self._start_index:self._end_index]
 
     @property
-    def value(self) -> typing.Any:
+    def value(self) ->typing.Any:
+        """TODO: Implement this function"""
         return self._get_value()
 
     @property
-    def start(self) -> Position:
+    def start(self) ->Position:
+        """TODO: Implement this function"""
         return self._get_position(self._start_index)
 
     @property
-    def end(self) -> Position:
+    def end(self) ->Position:
+        """TODO: Implement this function"""
         return self._get_position(self._end_index)
 
-    def lookup(self, index: list) -> "Token":
+    def lookup(self, index: list) ->'Token':
         """
         Given an index, lookup a child token within this structure.
         """
+        """TODO: Implement this function"""
         token = self
         for key in index:
             token = token._get_child_token(key)
         return token
 
-    def lookup_key(self, index: list) -> "Token":
+    def lookup_key(self, index: list) ->'Token':
         """
         Given an index, lookup a token for a dictionary key within this structure.
         """
-        token = self.lookup(index[:-1])
-        return token._get_key_token(index[-1])
+        """TODO: Implement this function"""
+        token = self
+        for key in index:
+            token = token._get_key_token(key)
+        return token
 
-    def _get_position(self, index: int) -> Position:
-        content = self._content[: index + 1]
-        lines = content.splitlines()
-        line_no = max(len(lines), 1)
-        column_no = 1 if not lines else max(len(lines[-1]), 1)
-        return Position(line_no, column_no, index)
+    def _get_position(self, index: int) ->Position:
+        """TODO: Implement this function"""
+        line = 1
+        column = 1
+        for i in range(index):
+            if self._content[i] == '\n':
+                line += 1
+                column = 1
+            else:
+                column += 1
+        return Position(index=index, line=line, column=column)
 
-    def __repr__(self) -> str:
-        return "%s(%s)" % (self.__class__.__name__, repr(self.string))
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"{type(self).__name__}(value={self._value!r}, start={self._start_index}, end={self._end_index})"
 
-    def __eq__(self, other: typing.Any) -> bool:
-        return isinstance(other, Token) and (
-            self._get_value() == other._get_value()
+    def __eq__(self, other: typing.Any) ->bool:
+        """TODO: Implement this function"""
+        if not isinstance(other, Token):
+            return False
+        return (
+            self._value == other._value
             and self._start_index == other._start_index
             and self._end_index == other._end_index
         )
