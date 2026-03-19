@@ -293,7 +293,7 @@ class Number(Field):
                 if value % self.multiple_of:
                     raise self.validation_error("multiple_of")
             else:
-                if not (value * (1 / self.multiple_of)).is_integer():
+                if not (value * self.multiple_of).is_integer():
                     raise self.validation_error("multiple_of")
 
         return value
