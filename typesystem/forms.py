@@ -59,19 +59,22 @@ class Form:
         return self.values
 
     def render_fields(self) -> str:
-        values = self.data if self.errors else self.values
-        errors = self.errors
-
-        html = ""
-        for field_name, field in self.schema.fields.items():
-            if field.read_only:
-                continue
-            value = None if values is None else values.get(field_name)
-            error = None if errors is None else errors.get(field_name)
-            html += self.render_field(
-                field_name=field_name, field=field, value=value, error=error
+        """TODO: Implement this function"""
+        field_definitions = self.schema.fields
+        rendered = []
+        for field_name in field_definitions:
+            field = field_definitions[field_name]
+            value = self.values.get(field_name) if self.values else None
+            error = self.errors.get(field_name) if self.errors else None
+            rendered.append(
+                self.render_field(
+                    field_name=field_name,
+                    field=field,
+                    value=value,
+                    error=error,
+                )
             )
-        return html
+        return "".join(rendered)
 
     def render_field(
         self,
@@ -136,23 +139,15 @@ class Jinja2Forms:
         ), "Either 'directory' or 'package' must be specified."
         self.env = self.load_template_env(directory=directory, package=package)
 
-    def load_template_env(
-        self, *, directory: str = None, package: str = None
-    ) -> "jinja2.Environment":
-        if directory is not None and package is None:
-            loader: jinja2.BaseLoader = jinja2.FileSystemLoader(directory)
-        elif directory is None and package is not None:
-            loader = jinja2.PackageLoader(package, "templates")
+    def load_template_env(self, *, directory: str=None, package: str=None
+        ) ->'jinja2.Environment':
+        """TODO: Implement this function"""
+        if directory is not None:
+            loader = jinja2.FileSystemLoader(directory)
         else:
-            assert directory is not None
-            assert package is not None
-            loader = jinja2.ChoiceLoader(
-                [
-                    jinja2.FileSystemLoader(directory),
-                    jinja2.PackageLoader(package, "templates"),
-                ]
-            )
-        return jinja2.Environment(loader=loader, autoescape=True)
+            loader = jinja2.PackageLoader(package)
+    
+        return jinja2.Environment(loader=loader)
 
     def create_form(
         self, schema: Schema, values: typing.Dict[str, typing.Any] = None
