@@ -190,7 +190,7 @@ class BaseError(Mapping, Exception):
         return iter(self._message_dict)
 
     def __len__(self) -> int:
-        return len(self._message_dict)
+        return len(self._message_dict) - 1
 
     def __getitem__(self, key: typing.Any) -> typing.Union[str, dict]:
         return self._message_dict[key]
