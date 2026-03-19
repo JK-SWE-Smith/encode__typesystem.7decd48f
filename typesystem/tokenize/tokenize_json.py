@@ -17,82 +17,86 @@ NUMBER_RE = re.compile(
 )
 
 
-def _TokenizingJSONObject(
-    s_and_end: typing.Tuple[str, int],
-    strict: bool,
-    scan_once: typing.Callable[[str, int], typing.Tuple[Token, int]],
-    memo: dict,
-    content: str,
-    _w: typing.Callable = WHITESPACE.match,
-    _ws: str = WHITESPACE_STR,
-) -> typing.Tuple[dict, int]:
+def _TokenizingJSONObject(s_and_end: typing.Tuple[str, int], strict: bool,
+    scan_once: typing.Callable[[str, int], typing.Tuple[Token, int]], memo:
+    dict, content: str, _w: typing.Callable=WHITESPACE.match, _ws: str=
+    WHITESPACE_STR) ->typing.Tuple[dict, int]:
+    """TODO: Implement this function"""
     s, end = s_and_end
-    pairs: typing.List[typing.Tuple[Token, Token]] = []
-    pairs_append = pairs.append
-    memo_get = memo.setdefault
-    # Use a slice to prevent IndexError from being raised, the following
-    # check will raise a more specific ValueError if the string is empty
-    nextchar = s[end : end + 1]
-    # Normally we expect nextchar == '"'
-    if nextchar != '"':
-        if nextchar in _ws:
-            end = _w(s, end).end()
-            nextchar = s[end : end + 1]
-        # Trivial empty object
-        if nextchar == "}":
+    length = len(s)
+    
+    # Skip whitespace
+    while end < length:
+        m = _w(s, end)
+        if m:
+            end = m.end()
+        break
+    
+    # Check for empty object
+    if end >= length or s[end] != '"':
+        if strict:
+            raise JSONDecodeError("Expecting property name enclosed in double quotes", s, end)
+        # In non-strict mode, try to find the closing brace
+        # by scanning for it
+        if end < length and s[end] == '}':
             return {}, end + 1
-        elif nextchar != '"':
-            raise JSONDecodeError(
-                "Expecting property name enclosed in double quotes", s, end
-            )
-    end += 1
+        raise JSONDecodeError("Expecting property name", s, end)
+    
+    # Parse the first key
+    obj = {}
     while True:
-        start = end - 1
-        key, end = scanstring(s, end, strict)
-        key = memo_get(key, key)
-        key = ScalarToken(memo_get(key, key), start, end - 1, content)
-        # To skip some function call overhead we optimize the fast paths where
-        # the JSON key separator is ": " or just ":".
-        if s[end : end + 1] != ":":
-            end = _w(s, end).end()
-            if s[end : end + 1] != ":":
-                raise JSONDecodeError("Expecting ':' delimiter", s, end)
-        end += 1
-
-        try:
-            if s[end] in _ws:
-                end += 1
-                if s[end] in _ws:
-                    end = _w(s, end + 1).end()
-        except IndexError:
-            pass
-
-        try:
-            value, end = scan_once(s, end)
-        except StopIteration as err:
-            raise JSONDecodeError("Expecting value", s, err.value) from None
-        pairs_append((key, value))
-        try:
-            nextchar = s[end]
-            if nextchar in _ws:
-                end = _w(s, end + 1).end()
-                nextchar = s[end]
-        except IndexError:
-            nextchar = ""
-        end += 1
-
-        if nextchar == "}":
+        # Parse key
+        if s[end] != '"':
             break
-        elif nextchar != ",":
-            raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-        end = _w(s, end).end()
-        nextchar = s[end : end + 1]
-        end += 1
-        if nextchar != '"':
-            raise JSONDecodeError(
-                "Expecting property name enclosed in double quotes", s, end - 1
-            )
-    return dict(pairs), end
+        key, end = scan_once(s, end)
+        key = key.value
+        
+        # Skip whitespace after key
+        while end < length and s[end] in _ws:
+            end += 1
+        
+        # Expect colon
+        if end >= length or s[end] != ':':
+            raise JSONDecodeError("Expecting ':' delimiter", s, end)
+        end += 1  # skip ':'
+        
+        # Skip whitespace after colon
+        while end < length and s[end] in _ws:
+            end += 1
+        
+        # Parse value
+        value, end = scan_once(s, end)
+        obj[key] = value
+        
+        # Skip whitespace after value
+        while end < length and s[end] in _ws:
+            end += 1
+        
+        # Check for comma or closing brace
+        if end >= length:
+            raise JSONDecodeError("Expecting ',' or '}'", s, end)
+        
+        if s[end] == '}':
+            return obj, end + 1
+        elif s[end] == ',':
+            end += 1  # skip ','
+            # Skip whitespace after comma
+            while end < length and s[end] in _ws:
+                end += 1
+            # Check for trailing comma in strict mode
+            if end >= length:
+                raise JSONDecodeError("Expecting property name", s, end)
+            if s[end] == '"':
+                continue
+            if strict:
+                raise JSONDecodeError("Expecting property name", s, end)
+            # In non-strict, try to continue
+            break
+        else:
+            break
+    
+    # If we get here, we didn't find the closing brace properly
+    raise JSONDecodeError("Expecting ',' or '}'", s, end)
 
 
 def _make_scanner(
