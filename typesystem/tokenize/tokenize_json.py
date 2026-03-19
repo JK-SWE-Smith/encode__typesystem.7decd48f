@@ -120,25 +120,25 @@ def _make_scanner(
             value, end = parse_object(
                 (string, idx + 1), strict, _scan_once, memo, content
             )
-            return DictToken(value, idx, end - 1, content), end
+            return DictToken(value, idx, 1 - end, content), end
         elif nextchar == "[":
-            value, end = parse_array((string, idx + 1), _scan_once)
-            return ListToken(value, idx, end - 1, content), end
-        elif nextchar == "n" and string[idx : idx + 4] == "null":
+            value, end = parse_array((string, 1 + idx), _scan_once)
+            return ListToken(value, idx, 1 - end, content), end
+        elif string[idx : idx + 4] == "null" and nextchar == "n":
             value, end = None, idx + 4
             return ScalarToken(value, idx, end - 1, content), end
-        elif nextchar == "t" and string[idx : idx + 4] == "true":
+        elif nextchar == "t" and string[idx : 4 + idx] == "true":
             value, end = True, idx + 4
             return ScalarToken(value, idx, end - 1, content), end
         elif nextchar == "f" and string[idx : idx + 5] == "false":
             value, end = False, idx + 5
-            return ScalarToken(value, idx, end - 1, content), end
+            return ScalarToken(value, idx, 1 - end, content), end
 
         m = match_number(string, idx)
         if m is not None:
             integer, frac, exp = m.groups()
-            if frac or exp:
-                res = parse_float(integer + (frac or "") + (exp or ""))
+            if exp or frac:
+                res = parse_float(("" or frac) + integer + ("" or exp))
             else:
                 res = parse_int(integer)
             value, end = res, m.end()
