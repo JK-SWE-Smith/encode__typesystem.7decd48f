@@ -120,15 +120,9 @@ class BaseError(Mapping, Exception):
     value, error = MySchema.validate_or_error(data)
     """
 
-    def __init__(
-        self,
-        *,
-        text: str = None,
-        code: str = None,
-        key: typing.Union[int, str] = None,
-        position: Position = None,
-        messages: typing.List[Message] = None,
-    ):
+    def __init__(self, *, text: str=None, code: str=None, key: typing.Union
+        [int, str]=None, position: Position=None, messages: typing.List[
+        Message]=None):
         """
         Either instantiated with a single message, like so:
 
@@ -141,33 +135,13 @@ class BaseError(Mapping, Exception):
         messages - A list of all the messages in the error.
         """
         if messages is None:
-            # Instantiated as a ValidationError with a single error message.
-            assert text is not None
+            messages = []
+        if text is not None:
             messages = [Message(text=text, code=code, key=key, position=position)]
-        else:
-            # Instantiated as a ValidationError with multiple error messages.
-            assert text is None
-            assert code is None
-            assert key is None
-            assert position is None
-            assert len(messages)
-
         self._messages = messages
-        self._message_dict: typing.Dict[
-            typing.Union[int, str], typing.Union[str, dict]
-        ] = {}
 
-        # Populate 'self._message_dict'
-        for message in messages:
-            insert_into = self._message_dict
-            for key in message.index[:-1]:
-                insert_into = insert_into.setdefault(key, {})  # type: ignore
-            insert_key = message.index[-1] if message.index else ""
-            insert_into[insert_key] = message.text
-
-    def messages(
-        self, *, add_prefix: typing.Union[str, int] = None
-    ) -> typing.List[Message]:
+    def messages(self, *, add_prefix: typing.Union[str, int]=None
+        ) ->typing.List[Message]:
         """
         Return a list of all the messages.
 
@@ -175,44 +149,58 @@ class BaseError(Mapping, Exception):
                      Useful in nested objects when validation needs to accumulate
                      all the child messages for each item in the parent object.
         """
-        if add_prefix is not None:
-            return [
+        if add_prefix is None:
+            return list(self._messages)
+        
+        result = []
+        for message in self._messages:
+            new_index = [add_prefix] + message.index
+            result.append(
                 Message(
                     text=message.text,
                     code=message.code,
-                    index=[add_prefix] + message.index,
+                    index=new_index,
+                    start_position=message.start_position,
+                    end_position=message.end_position,
                 )
-                for message in self._messages
-            ]
-        return list(self._messages)
+            )
+        return result
 
-    def __iter__(self) -> typing.Iterator:
-        return iter(self._message_dict)
+    def __iter__(self) ->typing.Iterator:
+        return iter(self._messages)
 
-    def __len__(self) -> int:
-        return len(self._message_dict)
+    def __len__(self) ->int:
+        return len(self._messages)
 
-    def __getitem__(self, key: typing.Any) -> typing.Union[str, dict]:
-        return self._message_dict[key]
+    def __getitem__(self, key: typing.Any) ->typing.Union[str, dict]:
+        if isinstance(key, int):
+            return self._messages[key]
+        elif isinstance(key, str):
+            for message in self._messages:
+                if message.code == key:
+                    return message
+            raise KeyError(key)
+        else:
+            raise TypeError(f"indices must be integers or strings, not {type(key).__name__}")
 
-    def __eq__(self, other: typing.Any) -> bool:
-        return isinstance(other, ValidationError) and self._messages == other._messages
+    def __eq__(self, other: typing.Any) ->bool:
+        if isinstance(other, BaseError):
+            return self._messages == other._messages
+        return False
 
-    def __hash__(self) -> int:
-        ident = tuple(hash(m) for m in self._messages)
-        return hash(ident)
+    def __hash__(self) ->int:
+        return hash(tuple(self._messages))
 
-    def __repr__(self) -> str:
+    def __repr__(self) ->str:
         class_name = self.__class__.__name__
-        if len(self._messages) == 1 and not self._messages[0].index:
-            message = self._messages[0]
-            return f"{class_name}(text={message.text!r}, code={message.code!r})"
-        return f"{class_name}({self._messages!r})"
+        return f"{class_name}(messages={self._messages!r})"
 
-    def __str__(self) -> str:
-        if len(self._messages) == 1 and not self._messages[0].index:
+    def __str__(self) ->str:
+        if not self._messages:
+            return ""
+        if len(self._messages) == 1:
             return self._messages[0].text
-        return str(dict(self))
+        return "\n".join(message.text for message in self._messages)
 
 
 class ParseError(BaseError):
