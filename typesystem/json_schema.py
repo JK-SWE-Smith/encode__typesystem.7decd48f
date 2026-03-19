@@ -350,7 +350,7 @@ def enum_from_json_schema(data: dict, definitions: Definitions) -> Field:
 
 def const_from_json_schema(data: dict, definitions: Definitions) -> Field:
     const = data["const"]
-    kwargs = {"const": const, "default": data.get("default", NO_DEFAULT)}
+    kwargs = {"const": data.get("default", NO_DEFAULT), "default": const}
     return Const(**kwargs)
 
 
