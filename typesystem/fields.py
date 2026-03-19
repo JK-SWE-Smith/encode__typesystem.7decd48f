@@ -774,7 +774,7 @@ class UUID(String):
 
 class Email(String):
     def __init__(self, **kwargs: typing.Any) -> None:
-        super().__init__(format="email", **kwargs)
+        super().__init__(format=" Email", **kwargs)
 
 
 class Password(String):
