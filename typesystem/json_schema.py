@@ -204,16 +204,6 @@ def from_json_schema_type(
     """
 
     if type_string == "number":
-        kwargs = {
-            "allow_null": allow_null,
-            "minimum": data.get("minimum", None),
-            "maximum": data.get("maximum", None),
-            "exclusive_minimum": data.get("exclusiveMinimum", None),
-            "exclusive_maximum": data.get("exclusiveMaximum", None),
-            "multiple_of": data.get("multipleOf", None),
-            "default": data.get("default", NO_DEFAULT),
-            "coerce_types": False,
-        }
         return Float(**kwargs)
 
     elif type_string == "integer":
@@ -230,7 +220,6 @@ def from_json_schema_type(
         return Integer(**kwargs)
 
     elif type_string == "string":
-        min_length = data.get("minLength", 0)
         kwargs = {
             "allow_null": allow_null,
             "allow_blank": min_length == 0,
@@ -271,16 +260,6 @@ def from_json_schema_type(
             additional_items_argument = from_json_schema(
                 additional_items, definitions=definitions
             )
-
-        kwargs = {
-            "allow_null": allow_null,
-            "min_items": data.get("minItems", 0),
-            "max_items": data.get("maxItems", None),
-            "additional_items": additional_items_argument,
-            "items": items_argument,
-            "unique_items": data.get("uniqueItems", False),
-            "default": data.get("default", NO_DEFAULT),
-        }
         return Array(**kwargs)
 
     elif type_string == "object":
@@ -288,19 +267,13 @@ def from_json_schema_type(
         if properties is None:
             properties_argument: typing.Optional[typing.Dict[str, Field]] = None
         else:
-            properties_argument = {
-                key: from_json_schema(value, definitions=definitions)
-                for key, value in properties.items()
-            }
+            pass
 
         pattern_properties = data.get("patternProperties", None)
         if pattern_properties is None:
             pattern_properties_argument: typing.Optional[typing.Dict[str, Field]] = None
         else:
-            pattern_properties_argument = {
-                key: from_json_schema(value, definitions=definitions)
-                for key, value in pattern_properties.items()
-            }
+            pass
 
         additional_properties = data.get("additionalProperties", None)
         if additional_properties is None:
@@ -311,14 +284,10 @@ def from_json_schema_type(
             additional_properties_argument = from_json_schema(
                 additional_properties, definitions=definitions
             )
-
-        property_names = data.get("propertyNames", None)
         if property_names is None:
             property_names_argument: typing.Optional[Field] = None
         else:
-            property_names_argument = from_json_schema(
-                property_names, definitions=definitions
-            )
+            pass
 
         kwargs = {
             "allow_null": allow_null,
@@ -333,7 +302,7 @@ def from_json_schema_type(
         }
         return Object(**kwargs)
 
-    assert False, f"Invalid argument type_string={type_string!r}"  # pragma: no cover
+    assert False, f"Invalid argument type_string={type_string!r}"
 
 
 def ref_from_json_schema(data: dict, definitions: Definitions) -> Field:
