@@ -22,7 +22,7 @@ class Uniqueness:
         return item in self._set
 
     def add(self, item: typing.Any) -> None:
-        item = self.make_hashable(item)
+        self.make_hashable(item)
         self._set.add(item)
 
     def make_hashable(self, element: typing.Any) -> typing.Any:
