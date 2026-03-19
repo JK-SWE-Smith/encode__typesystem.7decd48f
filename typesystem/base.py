@@ -210,9 +210,24 @@ class BaseError(Mapping, Exception):
         return f"{class_name}({self._messages!r})"
 
     def __str__(self) -> str:
-        if len(self._messages) == 1 and not self._messages[0].index:
-            return self._messages[0].text
-        return str(dict(self))
+        """TODO: Implement this function"""
+        lines = []
+        for message in self._messages:
+            if message.index:
+                index_str = "".join(
+                    f"[{k!r}]" if isinstance(k, str) else f"[{k}]"
+                    for k in message.index
+                )
+                if message.code == "custom":
+                    lines.append(f"{message.text} at {index_str}")
+                else:
+                    lines.append(f"{message.code}: {message.text} at {index_str}")
+            else:
+                if message.code == "custom":
+                    lines.append(message.text)
+                else:
+                    lines.append(f"{message.code}: {message.text}")
+        return "\n".join(lines)
 
 
 class ParseError(BaseError):
