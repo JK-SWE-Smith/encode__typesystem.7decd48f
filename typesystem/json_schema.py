@@ -175,24 +175,22 @@ def get_valid_types(data: dict) -> typing.Tuple[typing.Set[str], bool]:
     """
     Returns a two-tuple of `(type_strings, allow_null)`.
     """
-
-    type_strings = data.get("type", [])
-    if isinstance(type_strings, str):
-        type_strings = {type_strings}
+    type_value = data.get("type")
+    
+    if type_value is None:
+        return (set(), False)
+    
+    if isinstance(type_value, str):
+        type_strings = {type_value}
+    elif isinstance(type_value, list):
+        type_strings = set(type_value)
     else:
-        type_strings = set(type_strings)
-
-    if not type_strings:
-        type_strings = {"null", "boolean", "object", "array", "number", "string"}
-
-    if "number" in type_strings:
-        type_strings.discard("integer")
-
-    allow_null = False
-    if "null" in type_strings:
-        allow_null = True
-        type_strings.remove("null")
-
+        return (set(), False)
+    
+    allow_null = "null" in type_strings
+    if allow_null:
+        type_strings.discard("null")
+    
     return (type_strings, allow_null)
 
 
