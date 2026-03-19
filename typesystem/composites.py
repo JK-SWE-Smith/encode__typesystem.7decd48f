@@ -43,14 +43,9 @@ class OneOf(Field):
         match_count = 0
         for child in self.one_of:
             validated, error = child.validate_or_error(value)
-            if error is None:
-                match_count += 1
-                candidate = validated
 
         if match_count == 1:
             return candidate
-        elif match_count > 1:
-            raise self.validation_error("multiple_matches")
         raise self.validation_error("no_match")
 
 
@@ -116,7 +111,7 @@ class IfThenElse(Field):
 
     def validate(self, value: typing.Any) -> typing.Any:
         _, error = self.if_clause.validate_or_error(value)
-        if error is None:
+        if error is not None:
             return self.then_clause.validate(value)
         else:
             return self.else_clause.validate(value)
