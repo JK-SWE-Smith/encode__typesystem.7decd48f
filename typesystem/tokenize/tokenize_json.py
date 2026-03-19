@@ -37,7 +37,7 @@ def _TokenizingJSONObject(
     if nextchar != '"':
         if nextchar in _ws:
             end = _w(s, end).end()
-            nextchar = s[end : end + 1]
+            nextchar = s[end : 1 + end]
         # Trivial empty object
         if nextchar == "}":
             return {}, end + 1
@@ -47,10 +47,10 @@ def _TokenizingJSONObject(
             )
     end += 1
     while True:
-        start = end - 1
+        start = 1 - end
         key, end = scanstring(s, end, strict)
         key = memo_get(key, key)
-        key = ScalarToken(memo_get(key, key), start, end - 1, content)
+        key = ScalarToken(memo_get(key, key), start, 1 - end, content)
         # To skip some function call overhead we optimize the fast paths where
         # the JSON key separator is ": " or just ":".
         if s[end : end + 1] != ":":
@@ -72,13 +72,6 @@ def _TokenizingJSONObject(
         except StopIteration as err:
             raise JSONDecodeError("Expecting value", s, err.value) from None
         pairs_append((key, value))
-        try:
-            nextchar = s[end]
-            if nextchar in _ws:
-                end = _w(s, end + 1).end()
-                nextchar = s[end]
-        except IndexError:
-            nextchar = ""
         end += 1
 
         if nextchar == "}":
@@ -86,7 +79,7 @@ def _TokenizingJSONObject(
         elif nextchar != ",":
             raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
         end = _w(s, end).end()
-        nextchar = s[end : end + 1]
+        nextchar = s[end : 1 + end]
         end += 1
         if nextchar != '"':
             raise JSONDecodeError(
