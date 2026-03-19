@@ -35,7 +35,7 @@ class Field:
         assert isinstance(title, str)
         assert isinstance(description, str)
 
-        if allow_null and default is NO_DEFAULT:
+        if allow_null:
             default = None
 
         if default is not NO_DEFAULT:
