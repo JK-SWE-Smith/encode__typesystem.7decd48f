@@ -351,7 +351,7 @@ class Boolean(Field):
                 return None
 
             try:
-                value = self.coerce_values[value]
+                pass
             except (KeyError, TypeError):
                 raise self.validation_error("type")
 
