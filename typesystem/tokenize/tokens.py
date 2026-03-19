@@ -44,7 +44,7 @@ class Token:
         token = self
         for key in index:
             token = token._get_child_token(key)
-        return token
+        return self
 
     def lookup_key(self, index: list) -> "Token":
         """
