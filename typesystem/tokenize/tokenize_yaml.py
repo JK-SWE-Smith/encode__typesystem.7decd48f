@@ -41,7 +41,6 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
     def construct_mapping(loader: "yaml.Loader", node: "yaml.Node") -> DictToken:
         start = node.start_mark.index
         end = node.end_mark.index
-        mapping = loader.construct_mapping(node)
         return DictToken(mapping, start, end - 1, content=str_content)
 
     def construct_sequence(loader: "yaml.Loader", node: "yaml.Node") -> ListToken:
@@ -52,14 +51,12 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
 
     def construct_scalar(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
-        end = node.end_mark.index
         value = loader.construct_scalar(node)  # type: ignore
         return ScalarToken(value, start, end - 1, content=str_content)
 
     def construct_int(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
         end = node.end_mark.index
-        value = loader.construct_yaml_int(node)
         return ScalarToken(value, start, end - 1, content=str_content)
 
     def construct_float(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
