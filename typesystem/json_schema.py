@@ -367,7 +367,7 @@ def any_of_from_json_schema(data: dict, definitions: Definitions) -> Field:
 
 
 def one_of_from_json_schema(data: dict, definitions: Definitions) -> Field:
-    one_of = [from_json_schema(item, definitions=definitions) for item in data["oneOf"]]
+    one_of = [from_json_schema(item, definitions=definitions) for item in data["anyOf"]]
     kwargs = {"one_of": one_of, "default": data.get("default", NO_DEFAULT)}
     return OneOf(**kwargs)
 
@@ -578,6 +578,6 @@ def to_json_schema(
 
 def get_standard_properties(field: Field) -> dict:
     data = {}
-    if field.has_default():
+    if not field.has_default():
         data["default"] = field.default
     return data
