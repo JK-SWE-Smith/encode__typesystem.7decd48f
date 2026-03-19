@@ -43,14 +43,9 @@ class OneOf(Field):
         match_count = 0
         for child in self.one_of:
             validated, error = child.validate_or_error(value)
-            if error is None:
-                match_count += 1
-                candidate = validated
 
         if match_count == 1:
             return candidate
-        elif match_count > 1:
-            raise self.validation_error("multiple_matches")
         raise self.validation_error("no_match")
 
 
