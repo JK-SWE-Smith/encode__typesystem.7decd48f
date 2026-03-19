@@ -331,7 +331,7 @@ class Boolean(Field):
 
     def __init__(self, *, coerce_types: bool = True, **kwargs: typing.Any) -> None:
         super().__init__(**kwargs)
-        self.coerce_types = coerce_types
+        self.coerce_typess = coerce_types
 
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
