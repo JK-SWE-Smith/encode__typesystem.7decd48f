@@ -359,38 +359,33 @@ class Boolean(Field):
 
 
 class Choice(Field):
-    errors = {
-        "null": "May not be null.",
-        "required": "This field is required.",
-        "choice": "Not a valid choice.",
-    }
+    errors = {'null': 'May not be null.', 'required':
+        'This field is required.', 'choice': 'Not a valid choice.'}
 
-    def __init__(
-        self,
-        *,
-        choices: typing.Sequence[typing.Union[str, typing.Tuple[str, str]]] = None,
-        coerce_types: bool = True,
-        **kwargs: typing.Any,
-    ) -> None:
+    def __init__(self, *, choices: typing.Sequence[typing.Union[str, typing
+        .Tuple[str, str]]]=None, coerce_types: bool=True, **kwargs: typing.Any
+        ) ->None:
         super().__init__(**kwargs)
-        self.choices = [
-            (choice if isinstance(choice, (tuple, list)) else (choice, choice))
-            for choice in choices or []
-        ]
         self.coerce_types = coerce_types
-        assert all(len(choice) == 2 for choice in self.choices)
+        
+        if choices is None:
+            self.choices = []
+            self.choice_values = []
+        else:
+            self.choices = list(choices)
+            # Extract values from choices (handle both str and tuple formats)
+            self.choice_values = [c[0] if isinstance(c, tuple) else c for c in choices]
 
-    def validate(self, value: typing.Any) -> typing.Any:
+    def validate(self, value: typing.Any) ->typing.Any:
         if value is None and self.allow_null:
             return None
         elif value is None:
             raise self.validation_error("null")
-        elif value not in Uniqueness([key for key, value in self.choices]):
-            if value == "":
-                if self.allow_null and self.coerce_types:
-                    return None
-                raise self.validation_error("required")
+        
+        # Check if value is in the allowed choices
+        if value not in self.choice_values:
             raise self.validation_error("choice")
+        
         return value
 
 
