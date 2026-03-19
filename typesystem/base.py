@@ -235,9 +235,8 @@ class ValidationResult:
     value, error = MySchema.validate_or_error(data)
     """
 
-    def __init__(
-        self, *, value: typing.Any = None, error: ValidationError = None
-    ) -> None:
+    def __init__(self, *, value: typing.Any=None, error: ValidationError=None
+        ) ->None:
         """
         Either:
 
@@ -247,19 +246,18 @@ class ValidationResult:
 
         error - The validation error.
         """
-        assert value is None or error is None
         self.value = value
         self.error = error
 
-    def __iter__(self) -> typing.Iterator:
+    def __iter__(self) ->typing.Iterator:
+        """TODO: Implement this function"""
         yield self.value
         yield self.error
 
-    def __bool__(self) -> bool:
+    def __bool__(self) ->bool:
+        """TODO: Implement this function"""
         return self.error is None
 
-    def __repr__(self) -> str:
-        class_name = self.__class__.__name__
-        if self.error is not None:
-            return f"{class_name}(error={self.error!r})"
-        return f"{class_name}(value={self.value!r})"
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"ValidationResult(value={self.value!r}, error={self.error!r})"
