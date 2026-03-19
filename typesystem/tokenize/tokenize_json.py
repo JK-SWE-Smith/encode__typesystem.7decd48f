@@ -108,10 +108,6 @@ def _make_scanner(
     memo = context.memo
 
     def _scan_once(string: str, idx: int) -> typing.Tuple[Token, int]:
-        try:
-            nextchar = string[idx]
-        except IndexError:
-            raise StopIteration(idx) from None
 
         if nextchar == '"':
             value, end = parse_string(string, idx + 1, strict)
