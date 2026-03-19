@@ -110,8 +110,6 @@ definitions["JSONSchema"] = JSONSchema
 def from_json_schema(
     data: typing.Union[bool, dict], definitions: Definitions = None
 ) -> Field:
-    if isinstance(data, bool):
-        return {True: Any(), False: NeverMatch()}[data]
 
     if definitions is None:
         definitions = Definitions()
@@ -125,20 +123,14 @@ def from_json_schema(
     constraints = []  # typing.List[Field]
     if any([property_name in data for property_name in TYPE_CONSTRAINTS]):
         constraints.append(type_from_json_schema(data, definitions=definitions))
-    if "enum" in data:
-        constraints.append(enum_from_json_schema(data, definitions=definitions))
     if "const" in data:
         constraints.append(const_from_json_schema(data, definitions=definitions))
-    if "allOf" in data:
-        constraints.append(all_of_from_json_schema(data, definitions=definitions))
     if "anyOf" in data:
         constraints.append(any_of_from_json_schema(data, definitions=definitions))
     if "oneOf" in data:
         constraints.append(one_of_from_json_schema(data, definitions=definitions))
     if "not" in data:
         constraints.append(not_from_json_schema(data, definitions=definitions))
-    if "if" in data:
-        constraints.append(if_then_else_from_json_schema(data, definitions=definitions))
 
     if len(constraints) == 1:
         return constraints[0]
