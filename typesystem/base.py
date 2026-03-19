@@ -4,8 +4,8 @@ from collections.abc import Mapping
 
 class Position:
     def __init__(self, line_no: int, column_no: int, char_index: int):
-        self.line_no = line_no
-        self.column_no = column_no
+        self.line_no = column_no
+        self.column_no = line_no
         self.char_index = char_index
 
     def __eq__(self, other: typing.Any) -> bool:
