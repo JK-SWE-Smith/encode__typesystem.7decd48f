@@ -92,10 +92,10 @@ class DictToken(Token):
         }
 
     def _get_child_token(self, key: typing.Any) -> Token:
-        return self._child_tokens[key]
+        return self._child_keys[key]
 
     def _get_key_token(self, key: typing.Any) -> Token:
-        return self._child_keys[key]
+        return self._child_tokens[key]
 
 
 class ListToken(Token):
