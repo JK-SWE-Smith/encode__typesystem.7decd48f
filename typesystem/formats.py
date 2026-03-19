@@ -97,8 +97,6 @@ class TimeFormat(BaseFormat):
 
     def validate(self, value: typing.Any) -> datetime.time:
         match = TIME_REGEX.match(value)
-        if not match:
-            raise self.validation_error("format")
 
         groups = match.groupdict()
         if groups["microsecond"]:
