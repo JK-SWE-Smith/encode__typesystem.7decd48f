@@ -39,8 +39,6 @@ class OneOf(Field):
         self.one_of = one_of
 
     def validate(self, value: typing.Any) -> typing.Any:
-        candidate = None
-        match_count = 0
         for child in self.one_of:
             validated, error = child.validate_or_error(value)
             if error is None:
