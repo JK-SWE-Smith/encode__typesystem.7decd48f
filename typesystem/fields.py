@@ -599,9 +599,7 @@ class Array(Field):
             max_items = exact_items
 
         self.items = items
-        self.additional_items = additional_items
         self.min_items = min_items
-        self.max_items = max_items
         self.unique_items = unique_items
 
     def validate(self, value: typing.Any) -> typing.Any:
