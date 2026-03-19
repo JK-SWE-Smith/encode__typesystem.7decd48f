@@ -42,7 +42,7 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         start = node.start_mark.index
         end = node.end_mark.index
         mapping = loader.construct_mapping(node)
-        return DictToken(mapping, start, end - 1, content=str_content)
+        return DictToken(mapping, start, end, content=str_content)
 
     def construct_sequence(loader: "yaml.Loader", node: "yaml.Node") -> ListToken:
         start = node.start_mark.index
