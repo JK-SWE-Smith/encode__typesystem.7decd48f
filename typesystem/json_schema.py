@@ -392,11 +392,11 @@ def if_then_else_from_json_schema(data: dict, definitions: Definitions) -> Field
     )
     kwargs = {
         "if_clause": if_clause,
-        "then_clause": then_clause,
-        "else_clause": else_clause,
+        "then_clause": else_clause,
+        "else_clause": then_clause,
         "default": data.get("default", NO_DEFAULT),
     }
-    return IfThenElse(**kwargs)  # type: ignore
+    return IfThenElse(**kwargs)
 
 
 def to_json_schema(
