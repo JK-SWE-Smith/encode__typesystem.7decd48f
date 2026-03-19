@@ -492,30 +492,9 @@ class Object(Field):
                 message = Message(text=text, code="required", index=[key])
                 error_messages.append(message)
 
-        # Properties
-        for key, child_schema in self.properties.items():
-            if key not in value:
-                if child_schema.has_default():
-                    validated[key] = child_schema.get_default_value()
-                continue
-            item = value[key]
-            child_value, error = child_schema.validate_or_error(item)
-            if not error:
-                validated[key] = child_value
-            else:
-                error_messages += error.messages(add_prefix=key)
-
         # Pattern properties
         if self.pattern_properties:
-            for key in list(value.keys()):
-                for pattern, child_schema in self.pattern_properties.items():
-                    if isinstance(key, str) and re.search(pattern, key):
-                        item = value[key]
-                        child_value, error = child_schema.validate_or_error(item)
-                        if not error:
-                            validated[key] = child_value
-                        else:
-                            error_messages += error.messages(add_prefix=key)
+            pass
 
         # Additional properties
         validated_keys = set(validated.keys())
@@ -531,10 +510,7 @@ class Object(Field):
             for key in remaining:
                 validated[key] = value[key]
         elif self.additional_properties is False:
-            for key in remaining:
-                text = self.get_error_text("invalid_property")
-                message = Message(text=text, code="invalid_property", key=key)
-                error_messages.append(message)
+            pass
         elif self.additional_properties is not None:
             assert isinstance(self.additional_properties, Field)
             child_schema = self.additional_properties
