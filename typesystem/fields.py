@@ -395,161 +395,131 @@ class Choice(Field):
 
 
 class Object(Field):
-    errors = {
-        "type": "Must be an object.",
-        "null": "May not be null.",
-        "invalid_key": "All object keys must be strings.",
-        "required": "This field is required.",
-        "invalid_property": "Invalid property name.",
-        "empty": "Must not be empty.",
-        "max_properties": "Must have no more than {max_properties} properties.",
-        "min_properties": "Must have at least {min_properties} properties.",
-    }
+    errors = {'type': 'Must be an object.', 'null': 'May not be null.',
+        'invalid_key': 'All object keys must be strings.', 'required':
+        'This field is required.', 'invalid_property':
+        'Invalid property name.', 'empty': 'Must not be empty.',
+        'max_properties':
+        'Must have no more than {max_properties} properties.',
+        'min_properties': 'Must have at least {min_properties} properties.'}
 
-    def __init__(
-        self,
-        *,
-        properties: typing.Dict[str, Field] = None,
-        pattern_properties: typing.Dict[str, Field] = None,
-        additional_properties: typing.Union[bool, None, Field] = True,
-        property_names: Field = None,
-        min_properties: int = None,
-        max_properties: int = None,
-        required: typing.Sequence[str] = None,
-        **kwargs: typing.Any,
-    ) -> None:
+    def __init__(self, *, properties: typing.Dict[str, Field]=None,
+        pattern_properties: typing.Dict[str, Field]=None,
+        additional_properties: typing.Union[bool, None, Field]=True,
+        property_names: Field=None, min_properties: int=None,
+        max_properties: int=None, required: typing.Sequence[str]=None, **
+        kwargs: typing.Any) ->None:
         super().__init__(**kwargs)
 
-        if isinstance(properties, Field):
-            additional_properties = properties
-            properties = None
-
-        properties = {} if (properties is None) else dict(properties)
-        pattern_properties = (
-            {} if (pattern_properties is None) else dict(pattern_properties)
-        )
-        required = list(required) if isinstance(required, (list, tuple)) else required
-        required = [] if (required is None) else required
-
-        assert all(isinstance(k, str) for k in properties.keys())
-        assert all(isinstance(v, Field) for v in properties.values())
-        assert all(isinstance(k, str) for k in pattern_properties.keys())
-        assert all(isinstance(v, Field) for v in pattern_properties.values())
-        assert additional_properties in (None, True, False) or isinstance(
-            additional_properties, Field
-        )
-        assert min_properties is None or isinstance(min_properties, int)
-        assert max_properties is None or isinstance(max_properties, int)
-        assert all(isinstance(i, str) for i in required)
-
-        self.properties = properties
-        self.pattern_properties = pattern_properties
+        self.properties = properties or {}
+        self.pattern_properties = pattern_properties or {}
         self.additional_properties = additional_properties
         self.property_names = property_names
         self.min_properties = min_properties
         self.max_properties = max_properties
-        self.required = required
+        self.required = set(required) if required else set()
 
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
             return None
         elif value is None:
             raise self.validation_error("null")
-        elif not isinstance(value, (dict, typing.Mapping)):
+        elif not isinstance(value, dict):
             raise self.validation_error("type")
 
-        validated = {}
-        error_messages = []
+        if self.min_properties is not None and len(value) < self.min_properties:
+            if self.min_properties == 1:
+                raise self.validation_error("empty")
+            raise self.validation_error("min_properties")
 
-        # Ensure all property keys are strings.
-        for key in value.keys():
+        if self.max_properties is not None and len(value) > self.max_properties:
+            raise self.validation_error("max_properties")
+
+        # Check required properties
+        missing_keys = self.required - set(value.keys())
+        if missing_keys:
+            raise self.validation_error("required")
+
+        # Validate each property
+        validated = {}
+        error_messages: typing.List[Message] = []
+
+        for key, item in value.items():
+            # Validate key is a string
             if not isinstance(key, str):
                 text = self.get_error_text("invalid_key")
-                message = Message(text=text, code="invalid_key", index=[key])
+                message = Message(text=text, code="invalid_key", key=key)
                 error_messages.append(message)
-            elif self.property_names is not None:
-                _, error = self.property_names.validate_or_error(key)
-                if error is not None:
-                    text = self.get_error_text("invalid_property")
-                    message = Message(text=text, code="invalid_property", index=[key])
-                    error_messages.append(message)
-
-        # Min/Max properties
-        if self.min_properties is not None:
-            if len(value) < self.min_properties:
-                if self.min_properties == 1:
-                    raise self.validation_error("empty")
-                else:
-                    raise self.validation_error("min_properties")
-        if self.max_properties is not None:
-            if len(value) > self.max_properties:
-                raise self.validation_error("max_properties")
-
-        # Required properties
-        for key in self.required:
-            if key not in value:
-                text = self.get_error_text("required")
-                message = Message(text=text, code="required", index=[key])
-                error_messages.append(message)
-
-        # Properties
-        for key, child_schema in self.properties.items():
-            if key not in value:
-                if child_schema.has_default():
-                    validated[key] = child_schema.get_default_value()
                 continue
-            item = value[key]
-            child_value, error = child_schema.validate_or_error(item)
-            if not error:
-                validated[key] = child_value
-            else:
-                error_messages += error.messages(add_prefix=key)
 
-        # Pattern properties
-        if self.pattern_properties:
-            for key in list(value.keys()):
-                for pattern, child_schema in self.pattern_properties.items():
-                    if isinstance(key, str) and re.search(pattern, key):
-                        item = value[key]
-                        child_value, error = child_schema.validate_or_error(item)
-                        if not error:
-                            validated[key] = child_value
-                        else:
-                            error_messages += error.messages(add_prefix=key)
+            # Validate property name if property_names field is provided
+            if self.property_names is not None:
+                key, key_error = self.property_names.validate_or_error(key)
+                if key_error:
+                    text = self.get_error_text("invalid_property")
+                    message = Message(text=text, code="invalid_property", key=key)
+                    error_messages.append(message)
+                    continue
 
-        # Additional properties
-        validated_keys = set(validated.keys())
-        error_keys = set(
-            [message.index[0] for message in error_messages if message.index]
-        )
+            # Find the field validator for this property
+            field = self.properties.get(key)
 
-        remaining = [
-            key for key in value.keys() if key not in validated_keys | error_keys
-        ]
+            # Check pattern_properties if no direct match
+            if field is None and self.pattern_properties:
+                for pattern, pattern_field in self.pattern_properties.items():
+                    if re.match(pattern, key):
+                        field = pattern_field
+                        break
 
-        if self.additional_properties is True:
-            for key in remaining:
-                validated[key] = value[key]
-        elif self.additional_properties is False:
-            for key in remaining:
-                text = self.get_error_text("invalid_property")
-                message = Message(text=text, code="invalid_property", key=key)
-                error_messages.append(message)
-        elif self.additional_properties is not None:
-            assert isinstance(self.additional_properties, Field)
-            child_schema = self.additional_properties
-            for key in remaining:
-                item = value[key]
-                child_value, error = child_schema.validate_or_error(item)
-                if not error:
-                    validated[key] = child_value
+            # Handle the property value
+            if field is None:
+                # No matching field found
+                if self.additional_properties is True:
+                    validated[key] = item
+                elif self.additional_properties is False:
+                    text = self.get_error_text("invalid_property")
+                    message = Message(text=text, code="invalid_property", key=key)
+                    error_messages.append(message)
                 else:
-                    error_messages += error.messages(add_prefix=key)
+                    # additional_properties is a Field
+                    item, error = self.additional_properties.validate_or_error(item)
+                    if error:
+                        error_messages += error.messages(key=key)
+                    else:
+                        validated[key] = item
+            else:
+                # Validate against the field
+                item, error = field.validate_or_error(item)
+                if error:
+                    error_messages += error.messages(key=key)
+                else:
+                    validated[key] = item
 
         if error_messages:
             raise ValidationError(messages=error_messages)
 
         return validated
+
+    def serialize(self, obj: typing.Any) -> typing.Any:
+        if obj is None:
+            return None
+
+        serialized = {}
+        for key, value in obj.items():
+            field = self.properties.get(key)
+            if field is not None:
+                serialized[key] = field.serialize(value)
+            else:
+                # Check pattern_properties
+                found = False
+                for pattern, pattern_field in self.pattern_properties.items():
+                    if re.match(pattern, key):
+                        serialized[key] = pattern_field.serialize(value)
+                        found = True
+                        break
+                if not found:
+                    serialized[key] = value
+        return serialized
 
 
 class Array(Field):
