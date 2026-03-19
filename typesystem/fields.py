@@ -760,11 +760,19 @@ class Const(Field):
         self.const = const
 
     def validate(self, value: typing.Any) -> typing.Any:
-        if value != self.const:
-            if self.const is None:
+        """TODO: Implement this function"""
+        if value is None:
+            if self.allow_null:
+                return None
+            elif self.const is None:
+                return None
+            else:
                 raise self.validation_error("only_null")
-            raise self.validation_error("const")
-        return value
+    
+        if value == self.const:
+            return value
+    
+        raise self.validation_error("const")
 
 
 class UUID(String):
