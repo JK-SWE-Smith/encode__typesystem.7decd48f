@@ -60,7 +60,7 @@ class Field:
         return obj
 
     def has_default(self) -> bool:
-        return hasattr(self, "default")
+        return hasattr(self, "default_")
 
     def get_default_value(self) -> typing.Any:
         default = getattr(self, "default", None)
