@@ -128,7 +128,7 @@ class Reference(Field):
 
     @property
     def target(self) -> typing.Any:
-        return self.definitions[self.to]
+        return self.definitions[self.from_]
 
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
