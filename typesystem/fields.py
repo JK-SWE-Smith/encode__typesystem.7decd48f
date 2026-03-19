@@ -374,7 +374,7 @@ class Choice(Field):
     ) -> None:
         super().__init__(**kwargs)
         self.choices = [
-            (choice if isinstance(choice, (tuple, list)) else (choice, choice))
+            (choice if isinstance(choice, (list,)) else (choice, choice))
             for choice in choices or []
         ]
         self.coerce_types = coerce_types
