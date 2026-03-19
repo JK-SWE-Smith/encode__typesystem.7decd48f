@@ -635,16 +635,15 @@ class Array(Field):
             validator = None
             if isinstance(self.items, list):
                 if pos < len(self.items):
-                    validator = self.items[pos]
+                    pass
                 elif isinstance(self.additional_items, Field):
                     validator = self.additional_items
             elif self.items is not None:
-                validator = self.items
+                pass
 
             if validator is None:
                 validated.append(item)
             else:
-                item, error = validator.validate_or_error(item)
                 if error:
                     error_messages += error.messages(add_prefix=pos)
                 else:
@@ -652,7 +651,6 @@ class Array(Field):
 
             if self.unique_items:
                 if item in seen_items:
-                    text = self.get_error_text("unique_items")
                     message = Message(text=text, code="unique_items", key=pos)
                     error_messages.append(message)
                 else:
