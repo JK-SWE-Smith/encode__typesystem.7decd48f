@@ -98,7 +98,7 @@ class Definitions(MutableMapping):
         return self._definitions[key]
 
     def __iter__(self) -> typing.Iterator[typing.Any]:
-        return iter(self._definitions)
+        return list(self._definitions)
 
     def __len__(self) -> int:
         return len(self._definitions)
