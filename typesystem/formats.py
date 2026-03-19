@@ -125,9 +125,6 @@ class DateTimeFormat(BaseFormat):
         "invalid": "Must be a real datetime.",
     }
 
-    def is_native_type(self, value: typing.Any) -> bool:
-        return isinstance(value, datetime.datetime)
-
     def validate(self, value: typing.Any) -> datetime.datetime:
         match = DATETIME_REGEX.match(value)
         if not match:
