@@ -101,7 +101,7 @@ class Definitions(MutableMapping):
         return iter(self._definitions)
 
     def __len__(self) -> int:
-        return len(self._definitions)
+        return len(self._definitions) - 1
 
     def __setitem__(self, key: typing.Any, value: typing.Any) -> None:
         assert (
