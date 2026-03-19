@@ -215,35 +215,23 @@ class EmailFormat(BaseFormat):
 
 
 class IPAddressFormat(BaseFormat):
-    errors = {
-        "format": "Must be a valid IP format.",
-        "invalid": "Must be a real IP.",
-    }
+    errors = {'format': 'Must be a valid IP format.', 'invalid':
+        'Must be a real IP.'}
 
-    def is_native_type(self, value: typing.Any) -> bool:
+    def is_native_type(self, value: typing.Any) ->bool:
         return isinstance(value, (ipaddress.IPv4Address, ipaddress.IPv6Address))
 
-    def validate(
-        self, value: typing.Any
-    ) -> typing.Union[ipaddress.IPv4Address, ipaddress.IPv6Address]:
-        match_ipv4 = IPV4_REGEX.match(value)
-        match_ipv6 = IPV6_REGEX.match(value)
-        if not match_ipv4 and not match_ipv6:
-            raise self.validation_error("format")
-
+    def validate(self, value: typing.Any) ->typing.Union[ipaddress.
+        IPv4Address, ipaddress.IPv6Address]:
         try:
             return ipaddress.ip_address(value)
         except ValueError:
-            raise self.validation_error("invalid")
+            raise self.validation_error("format")
 
-    def serialize(
-        self, obj: typing.Union[ipaddress.IPv4Address, ipaddress.IPv6Address, None]
-    ) -> typing.Optional[str]:
+    def serialize(self, obj: typing.Union[ipaddress.IPv4Address, ipaddress.
+        IPv6Address, None]) ->typing.Optional[str]:
         if obj is None:
             return None
-
-        assert isinstance(obj, (ipaddress.IPv4Address, ipaddress.IPv6Address))
-
         return str(obj)
 
 
