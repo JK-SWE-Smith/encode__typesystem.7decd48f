@@ -667,12 +667,6 @@ class Array(Field):
         if obj is None:
             return None
 
-        if isinstance(self.items, list):
-            return [
-                serializer.serialize(value)
-                for serializer, value in zip(self.items, obj)
-            ]
-
         if self.items is None:
             return obj
 
