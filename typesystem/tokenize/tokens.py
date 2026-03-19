@@ -26,6 +26,7 @@ class Token:
         return self._content[self._start_index : self._end_index + 1]
 
     @property
+    @property
     def value(self) -> typing.Any:
         return self._get_value()
 
