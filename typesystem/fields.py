@@ -190,111 +190,88 @@ class String(Field):
 
 class Number(Field):
     numeric_type: typing.Optional[type] = None
-    errors = {
-        "type": "Must be a number.",
-        "null": "May not be null.",
-        "integer": "Must be an integer.",
-        "finite": "Must be finite.",
-        "minimum": "Must be greater than or equal to {minimum}.",
-        "exclusive_minimum": "Must be greater than {exclusive_minimum}.",
-        "maximum": "Must be less than or equal to {maximum}.",
-        "exclusive_maximum": "Must be less than {exclusive_maximum}.",
-        "multiple_of": "Must be a multiple of {multiple_of}.",
-    }
+    errors = {'type': 'Must be a number.', 'null': 'May not be null.',
+        'integer': 'Must be an integer.', 'finite': 'Must be finite.',
+        'minimum': 'Must be greater than or equal to {minimum}.',
+        'exclusive_minimum': 'Must be greater than {exclusive_minimum}.',
+        'maximum': 'Must be less than or equal to {maximum}.',
+        'exclusive_maximum': 'Must be less than {exclusive_maximum}.',
+        'multiple_of': 'Must be a multiple of {multiple_of}.'}
 
-    def __init__(
-        self,
-        *,
-        minimum: typing.Union[int, float, decimal.Decimal] = None,
-        maximum: typing.Union[int, float, decimal.Decimal] = None,
-        exclusive_minimum: typing.Union[int, float, decimal.Decimal] = None,
-        exclusive_maximum: typing.Union[int, float, decimal.Decimal] = None,
-        precision: str = None,
-        multiple_of: typing.Union[int, float, decimal.Decimal] = None,
-        coerce_types: bool = True,
-        **kwargs: typing.Any,
-    ):
+    def __init__(self, *, minimum: typing.Union[int, float, decimal.Decimal
+        ]=None, maximum: typing.Union[int, float, decimal.Decimal]=None,
+        exclusive_minimum: typing.Union[int, float, decimal.Decimal]=None,
+        exclusive_maximum: typing.Union[int, float, decimal.Decimal]=None,
+        precision: str=None, multiple_of: typing.Union[int, float, decimal.
+        Decimal]=None, coerce_types: bool=True, **kwargs: typing.Any):
         super().__init__(**kwargs)
-
-        assert minimum is None or isinstance(minimum, (int, float, decimal.Decimal))
-        assert maximum is None or isinstance(maximum, (int, float, decimal.Decimal))
-        assert exclusive_minimum is None or isinstance(
-            exclusive_minimum, (int, float, decimal.Decimal)
-        )
-        assert exclusive_maximum is None or isinstance(
-            exclusive_maximum, (int, float, decimal.Decimal)
-        )
-        assert multiple_of is None or isinstance(
-            multiple_of, (int, float, decimal.Decimal)
-        )
-
         self.minimum = minimum
         self.maximum = maximum
         self.exclusive_minimum = exclusive_minimum
         self.exclusive_maximum = exclusive_maximum
-        self.multiple_of = multiple_of
         self.precision = precision
+        self.multiple_of = multiple_of
         self.coerce_types = coerce_types
 
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
             return None
-        elif value == "" and self.allow_null and self.coerce_types:
-            return None
         elif value is None:
             raise self.validation_error("null")
-        elif isinstance(value, bool):
-            raise self.validation_error("type")
-        elif (
-            self.numeric_type is int
-            and isinstance(value, float)
-            and not value.is_integer()
-        ):
-            raise self.validation_error("integer")
-        elif not isinstance(value, (int, float)) and not self.coerce_types:
+
+        # Handle type coercion
+        if self.numeric_type is not None and not isinstance(value, self.numeric_type):
+            if self.coerce_types:
+                try:
+                    value = self.numeric_type(value)
+                except (ValueError, TypeError):
+                    raise self.validation_error("type")
+            else:
+                raise self.validation_error("type")
+
+        # Check that value is a number (int, float, or Decimal)
+        if not isinstance(value, (int, float, decimal.Decimal)):
             raise self.validation_error("type")
 
-        try:
-            if isinstance(value, str):
-                # Casting to a decimal first gives more lenient parsing.
-                value = decimal.Decimal(value)
-            if self.numeric_type is not None:
-                value = self.numeric_type(value)
-        except (TypeError, ValueError, decimal.InvalidOperation):
-            raise self.validation_error("type")
+        # For Integer field, check that value is an integer
+        if self.numeric_type is int and isinstance(value, float):
+            if not value.is_integer():
+                raise self.validation_error("integer")
 
-        if not isfinite(value):
-            # inf, -inf, nan, are all invalid.
+        # For Float field, check that value is finite
+        if self.numeric_type is float and not isfinite(value):
             raise self.validation_error("finite")
 
-        if self.precision is not None:
-            numeric_type = self.numeric_type or type(value)
-            quantize_val = decimal.Decimal(self.precision)
-            decimal_val = decimal.Decimal(value)
-            decimal_val = decimal_val.quantize(
-                quantize_val, rounding=decimal.ROUND_HALF_UP
-            )
-            value = numeric_type(decimal_val)
+        # Check minimum constraint
+        if self.minimum is not None:
+            if value < self.minimum:
+                raise self.validation_error("minimum")
 
-        if self.minimum is not None and value < self.minimum:
-            raise self.validation_error("minimum")
+        # Check exclusive minimum constraint
+        if self.exclusive_minimum is not None:
+            if value <= self.exclusive_minimum:
+                raise self.validation_error("exclusive_minimum")
 
-        if self.exclusive_minimum is not None and value <= self.exclusive_minimum:
-            raise self.validation_error("exclusive_minimum")
+        # Check maximum constraint
+        if self.maximum is not None:
+            if value > self.maximum:
+                raise self.validation_error("maximum")
 
-        if self.maximum is not None and value > self.maximum:
-            raise self.validation_error("maximum")
+        # Check exclusive maximum constraint
+        if self.exclusive_maximum is not None:
+            if value >= self.exclusive_maximum:
+                raise self.validation_error("exclusive_maximum")
 
-        if self.exclusive_maximum is not None and value >= self.exclusive_maximum:
-            raise self.validation_error("exclusive_maximum")
-
+        # Check multiple_of constraint
         if self.multiple_of is not None:
-            if isinstance(self.multiple_of, int):
-                if value % self.multiple_of:
+            if isinstance(self.multiple_of, decimal.Decimal) or isinstance(value, decimal.Decimal):
+                # Use decimal for precise comparison
+                value_decimal = decimal.Decimal(str(value))
+                multiple_of_decimal = decimal.Decimal(str(self.multiple_of))
+                if value_decimal % multiple_of_decimal != 0:
                     raise self.validation_error("multiple_of")
-            else:
-                if not (value * (1 / self.multiple_of)).is_integer():
-                    raise self.validation_error("multiple_of")
+            elif value % self.multiple_of != 0:
+                raise self.validation_error("multiple_of")
 
         return value
 
