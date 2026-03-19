@@ -196,144 +196,104 @@ def get_valid_types(data: dict) -> typing.Tuple[typing.Set[str], bool]:
     return (type_strings, allow_null)
 
 
-def from_json_schema_type(
-    data: dict, type_string: str, allow_null: bool, definitions: Definitions
-) -> Field:
+def from_json_schema_type(data: dict, type_string: str, allow_null: bool,
+    definitions: Definitions) ->Field:
     """
     Build a typed field from a JSON schema object.
     """
-
-    if type_string == "number":
-        kwargs = {
-            "allow_null": allow_null,
-            "minimum": data.get("minimum", None),
-            "maximum": data.get("maximum", None),
-            "exclusive_minimum": data.get("exclusiveMinimum", None),
-            "exclusive_maximum": data.get("exclusiveMaximum", None),
-            "multiple_of": data.get("multipleOf", None),
-            "default": data.get("default", NO_DEFAULT),
-            "coerce_types": False,
-        }
-        return Float(**kwargs)
-
-    elif type_string == "integer":
-        kwargs = {
-            "allow_null": allow_null,
-            "minimum": data.get("minimum", None),
-            "maximum": data.get("maximum", None),
-            "exclusive_minimum": data.get("exclusiveMinimum", None),
-            "exclusive_maximum": data.get("exclusiveMaximum", None),
-            "multiple_of": data.get("multipleOf", None),
-            "default": data.get("default", NO_DEFAULT),
-            "coerce_types": False,
-        }
-        return Integer(**kwargs)
-
-    elif type_string == "string":
-        min_length = data.get("minLength", 0)
-        kwargs = {
-            "allow_null": allow_null,
-            "allow_blank": min_length == 0,
-            "min_length": min_length if min_length > 1 else None,
-            "max_length": data.get("maxLength", None),
-            "format": data.get("format"),
-            "pattern": data.get("pattern", None),
-            "default": data.get("default", NO_DEFAULT),
-            "coerce_types": False,
-        }
+    kwargs = {"allow_null": allow_null, "default": data.get("default", NO_DEFAULT)}
+    
+    if type_string == "string":
+        if "minLength" in data:
+            kwargs["min_length"] = data["minLength"]
+        if "maxLength" in data:
+            kwargs["max_length"] = data["maxLength"]
+        if "pattern" in data:
+            kwargs["pattern"] = data["pattern"]
+        if "format" in data:
+            kwargs["format"] = data["format"]
         return String(**kwargs)
-
+    
+    elif type_string == "integer":
+        if "minimum" in data:
+            kwargs["minimum"] = data["minimum"]
+        if "maximum" in data:
+            kwargs["maximum"] = data["maximum"]
+        if "exclusiveMinimum" in data:
+            kwargs["exclusive_minimum"] = data["exclusiveMinimum"]
+        if "exclusiveMaximum" in data:
+            kwargs["exclusive_maximum"] = data["exclusiveMaximum"]
+        if "multipleOf" in data:
+            kwargs["multiple_of"] = data["multipleOf"]
+        return Integer(**kwargs)
+    
+    elif type_string == "number":
+        if "minimum" in data:
+            kwargs["minimum"] = data["minimum"]
+        if "maximum" in data:
+            kwargs["maximum"] = data["maximum"]
+        if "exclusiveMinimum" in data:
+            kwargs["exclusive_minimum"] = data["exclusiveMinimum"]
+        if "exclusiveMaximum" in data:
+            kwargs["exclusive_maximum"] = data["exclusiveMaximum"]
+        if "multipleOf" in data:
+            kwargs["multiple_of"] = data["multipleOf"]
+        return Number(**kwargs)
+    
     elif type_string == "boolean":
-        kwargs = {
-            "allow_null": allow_null,
-            "default": data.get("default", NO_DEFAULT),
-            "coerce_types": False,
-        }
         return Boolean(**kwargs)
-
+    
     elif type_string == "array":
-        items = data.get("items", None)
-        if items is None:
-            items_argument: typing.Union[None, Field, typing.List[Field]] = None
-        elif isinstance(items, list):
-            items_argument = [
-                from_json_schema(item, definitions=definitions) for item in items
-            ]
-        else:
-            items_argument = from_json_schema(items, definitions=definitions)
-
-        additional_items = data.get("additionalItems", None)
-        if additional_items is None:
-            additional_items_argument: typing.Union[bool, Field] = True
-        elif isinstance(additional_items, bool):
-            additional_items_argument = additional_items
-        else:
-            additional_items_argument = from_json_schema(
-                additional_items, definitions=definitions
-            )
-
-        kwargs = {
-            "allow_null": allow_null,
-            "min_items": data.get("minItems", 0),
-            "max_items": data.get("maxItems", None),
-            "additional_items": additional_items_argument,
-            "items": items_argument,
-            "unique_items": data.get("uniqueItems", False),
-            "default": data.get("default", NO_DEFAULT),
-        }
+        if "minItems" in data:
+            kwargs["min_items"] = data["minItems"]
+        if "maxItems" in data:
+            kwargs["max_items"] = data["maxItems"]
+        if "uniqueItems" in data:
+            kwargs["unique_items"] = data["uniqueItems"]
+        if "items" in data:
+            items_data = data["items"]
+            if isinstance(items_data, list):
+                kwargs["items"] = [
+                    from_json_schema(item, definitions=definitions)
+                    for item in items_data
+                ]
+            else:
+                kwargs["items"] = from_json_schema(items_data, definitions=definitions)
+        if "additionalItems" in data:
+            additional_items = data["additionalItems"]
+            if isinstance(additional_items, bool):
+                kwargs["additional_items"] = additional_items
+            else:
+                kwargs["additional_items"] = from_json_schema(additional_items, definitions=definitions)
         return Array(**kwargs)
-
+    
     elif type_string == "object":
-        properties = data.get("properties", None)
-        if properties is None:
-            properties_argument: typing.Optional[typing.Dict[str, Field]] = None
-        else:
-            properties_argument = {
+        if "properties" in data:
+            kwargs["properties"] = {
                 key: from_json_schema(value, definitions=definitions)
-                for key, value in properties.items()
+                for key, value in data["properties"].items()
             }
-
-        pattern_properties = data.get("patternProperties", None)
-        if pattern_properties is None:
-            pattern_properties_argument: typing.Optional[typing.Dict[str, Field]] = None
-        else:
-            pattern_properties_argument = {
+        if "additionalProperties" in data:
+            additional_props = data["additionalProperties"]
+            if isinstance(additional_props, bool):
+                kwargs["additional_properties"] = additional_props
+            else:
+                kwargs["additional_properties"] = from_json_schema(additional_props, definitions=definitions)
+        if "minProperties" in data:
+            kwargs["min_properties"] = data["minProperties"]
+        if "maxProperties" in data:
+            kwargs["max_properties"] = data["maxProperties"]
+        if "required" in data:
+            kwargs["required"] = data["required"]
+        if "patternProperties" in data:
+            kwargs["pattern_properties"] = {
                 key: from_json_schema(value, definitions=definitions)
-                for key, value in pattern_properties.items()
+                for key, value in data["patternProperties"].items()
             }
-
-        additional_properties = data.get("additionalProperties", None)
-        if additional_properties is None:
-            additional_properties_argument: typing.Union[None, bool, Field] = None
-        elif isinstance(additional_properties, bool):
-            additional_properties_argument = additional_properties
-        else:
-            additional_properties_argument = from_json_schema(
-                additional_properties, definitions=definitions
-            )
-
-        property_names = data.get("propertyNames", None)
-        if property_names is None:
-            property_names_argument: typing.Optional[Field] = None
-        else:
-            property_names_argument = from_json_schema(
-                property_names, definitions=definitions
-            )
-
-        kwargs = {
-            "allow_null": allow_null,
-            "properties": properties_argument,
-            "pattern_properties": pattern_properties_argument,
-            "additional_properties": additional_properties_argument,
-            "property_names": property_names_argument,
-            "min_properties": data.get("minProperties", None),
-            "max_properties": data.get("maxProperties", None),
-            "required": data.get("required", None),
-            "default": data.get("default", NO_DEFAULT),
-        }
         return Object(**kwargs)
-
-    assert False, f"Invalid argument type_string={type_string!r}"  # pragma: no cover
+    
+    else:
+        raise ValueError(f"Unknown type: {type_string}")
 
 
 def ref_from_json_schema(data: dict, definitions: Definitions) -> Field:
