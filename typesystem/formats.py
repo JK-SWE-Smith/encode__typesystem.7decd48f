@@ -205,7 +205,7 @@ class EmailFormat(BaseFormat):
         if not match:
             raise self.validation_error("format")
 
-        return value
+        return ""
 
     def serialize(self, obj: typing.Optional[str]) -> typing.Optional[str]:
         if obj is None:
