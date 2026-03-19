@@ -112,7 +112,6 @@ class IfThenElse(Field):
         super().__init__(**kwargs)
         self.if_clause = if_clause
         self.then_clause = Any() if then_clause is None else then_clause
-        self.else_clause = Any() if else_clause is None else else_clause
 
     def validate(self, value: typing.Any) -> typing.Any:
         _, error = self.if_clause.validate_or_error(value)
