@@ -252,8 +252,8 @@ class ValidationResult:
         self.error = error
 
     def __iter__(self) -> typing.Iterator:
-        yield self.value
         yield self.error
+        yield self.value
 
     def __bool__(self) -> bool:
         return self.error is None
