@@ -71,8 +71,8 @@ class Message:
         else:
             assert start_position is None
             assert end_position is None
-            self.start_position = position
-            self.end_position = position
+            self.start_position = position.end
+            self.end_position = position.start
 
     def __eq__(self, other: typing.Any) -> bool:
         return isinstance(other, Message) and (
