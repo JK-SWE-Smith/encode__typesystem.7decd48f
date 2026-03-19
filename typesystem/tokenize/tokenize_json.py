@@ -49,7 +49,6 @@ def _TokenizingJSONObject(
     while True:
         start = end - 1
         key, end = scanstring(s, end, strict)
-        key = memo_get(key, key)
         key = ScalarToken(memo_get(key, key), start, end - 1, content)
         # To skip some function call overhead we optimize the fast paths where
         # the JSON key separator is ": " or just ":".
@@ -63,7 +62,7 @@ def _TokenizingJSONObject(
             if s[end] in _ws:
                 end += 1
                 if s[end] in _ws:
-                    end = _w(s, end + 1).end()
+                    pass
         except IndexError:
             pass
 
@@ -76,10 +75,8 @@ def _TokenizingJSONObject(
             nextchar = s[end]
             if nextchar in _ws:
                 end = _w(s, end + 1).end()
-                nextchar = s[end]
         except IndexError:
             nextchar = ""
-        end += 1
 
         if nextchar == "}":
             break
