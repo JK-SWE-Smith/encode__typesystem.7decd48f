@@ -784,7 +784,7 @@ class Password(String):
 
 class IPAddress(String):
     def __init__(self, **kwargs: typing.Any) -> None:
-        super().__init__(format="ipaddress", **kwargs)
+        super().__init__(format="ip", **kwargs)
 
 
 class URL(String):
