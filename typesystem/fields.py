@@ -239,62 +239,66 @@ class Number(Field):
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
             return None
-        elif value == "" and self.allow_null and self.coerce_types:
-            return None
         elif value is None:
             raise self.validation_error("null")
-        elif isinstance(value, bool):
-            raise self.validation_error("type")
-        elif (
-            self.numeric_type is int
-            and isinstance(value, float)
-            and not value.is_integer()
-        ):
-            raise self.validation_error("integer")
-        elif not isinstance(value, (int, float)) and not self.coerce_types:
-            raise self.validation_error("type")
 
-        try:
-            if isinstance(value, str):
-                # Casting to a decimal first gives more lenient parsing.
-                value = decimal.Decimal(value)
-            if self.numeric_type is not None:
+        # Handle type conversion
+        if self.numeric_type is not None and not isinstance(value, self.numeric_type):
+            if not self.coerce_types:
+                raise self.validation_error("type")
+            try:
                 value = self.numeric_type(value)
-        except (TypeError, ValueError, decimal.InvalidOperation):
-            raise self.validation_error("type")
+            except (ValueError, TypeError):
+                raise self.validation_error("type")
 
-        if not isfinite(value):
-            # inf, -inf, nan, are all invalid.
+        # For Integer type, check if value is an integer
+        if self.numeric_type is int:
+            if isinstance(value, float) and not value.is_integer():
+                raise self.validation_error("integer")
+            # Also check if after coercion it's still not an integer
+            if not isinstance(value, int):
+                raise self.validation_error("integer")
+
+        # Check if value is finite
+        if isinstance(value, (int, float)) and not isfinite(value):
             raise self.validation_error("finite")
 
-        if self.precision is not None:
-            numeric_type = self.numeric_type or type(value)
-            quantize_val = decimal.Decimal(self.precision)
-            decimal_val = decimal.Decimal(value)
-            decimal_val = decimal_val.quantize(
-                quantize_val, rounding=decimal.ROUND_HALF_UP
-            )
-            value = numeric_type(decimal_val)
+        # Check minimum (inclusive)
+        if self.minimum is not None:
+            if value < self.minimum:
+                raise self.validation_error("minimum")
 
-        if self.minimum is not None and value < self.minimum:
-            raise self.validation_error("minimum")
+        # Check exclusive minimum
+        if self.exclusive_minimum is not None:
+            if value <= self.exclusive_minimum:
+                raise self.validation_error("exclusive_minimum")
 
-        if self.exclusive_minimum is not None and value <= self.exclusive_minimum:
-            raise self.validation_error("exclusive_minimum")
+        # Check maximum (inclusive)
+        if self.maximum is not None:
+            if value > self.maximum:
+                raise self.validation_error("maximum")
 
-        if self.maximum is not None and value > self.maximum:
-            raise self.validation_error("maximum")
+        # Check exclusive maximum
+        if self.exclusive_maximum is not None:
+            if value >= self.exclusive_maximum:
+                raise self.validation_error("exclusive_maximum")
 
-        if self.exclusive_maximum is not None and value >= self.exclusive_maximum:
-            raise self.validation_error("exclusive_maximum")
-
+        # Check multiple_of
         if self.multiple_of is not None:
-            if isinstance(self.multiple_of, int):
-                if value % self.multiple_of:
-                    raise self.validation_error("multiple_of")
+            # Use decimal for precise comparison
+            if isinstance(value, decimal.Decimal):
+                value_decimal = value
             else:
-                if not (value * (1 / self.multiple_of)).is_integer():
-                    raise self.validation_error("multiple_of")
+                value_decimal = decimal.Decimal(str(value))
+        
+            if isinstance(self.multiple_of, decimal.Decimal):
+                multiple_of_decimal = self.multiple_of
+            else:
+                multiple_of_decimal = decimal.Decimal(str(self.multiple_of))
+        
+            # Check if value is a multiple of multiple_of
+            if value_decimal % multiple_of_decimal != 0:
+                raise self.validation_error("multiple_of")
 
         return value
 
