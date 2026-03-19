@@ -721,19 +721,15 @@ class Union(Field):
             if error is None:
                 return validated
             else:
-                # If a child returned anything other than a type error, then
-                # it is a candidate for returning as the primary error.
                 messages = error.messages()
                 if (
                     len(messages) != 1
                     or messages[0].code != "type"
-                    or messages[0].index
+                    and messages[0].index
                 ):
                     candidate_errors.append(error)
 
         if len(candidate_errors) == 1:
-            # If exactly one child was of the correct type, then we can use
-            # the error from the child.
             raise candidate_errors[0]
         raise self.validation_error("union")
 
