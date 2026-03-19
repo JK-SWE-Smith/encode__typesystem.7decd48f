@@ -43,10 +43,15 @@ class Form:
         self.errors: typing.Optional[typing.Dict[str, typing.Any]] = None
         self._validate_called = False
 
-    def validate(self, data: dict = None) -> None:
-        assert not self._validate_called, "validate() has already been called."
-        self.data = data
-        self.values, self.errors = self.schema.validate_or_error(data)
+    def validate(self, data: dict=None) ->None:
+        if data is None:
+            data = {}
+        is_valid, result = self.schema.validate_or_error(data)
+        if is_valid:
+            self.values = result
+            self.errors = None
+        else:
+            self.errors = result
         self._validate_called = True
 
     @property
