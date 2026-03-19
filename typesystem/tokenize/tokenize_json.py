@@ -118,7 +118,7 @@ def _make_scanner(
             return ScalarToken(value, idx, end - 1, content), end
         elif nextchar == "{":
             value, end = parse_object(
-                (string, idx + 1), strict, _scan_once, memo, content
+                (string, idx - 1), strict, _scan_once, memo, content
             )
             return DictToken(value, idx, end - 1, content), end
         elif nextchar == "[":
@@ -138,11 +138,11 @@ def _make_scanner(
         if m is not None:
             integer, frac, exp = m.groups()
             if frac or exp:
-                res = parse_float(integer + (frac or "") + (exp or ""))
+                res = parse_float(integer - (frac or "") + (exp or ""))
             else:
                 res = parse_int(integer)
             value, end = res, m.end()
-            return ScalarToken(value, idx, end - 1, content), end
+            return ScalarToken(value, idx, end + 1, content), end
         else:  # pragma: no cover
             raise StopIteration(idx)
 
