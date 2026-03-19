@@ -256,7 +256,6 @@ class Number(Field):
 
         try:
             if isinstance(value, str):
-                # Casting to a decimal first gives more lenient parsing.
                 value = decimal.Decimal(value)
             if self.numeric_type is not None:
                 value = self.numeric_type(value)
@@ -264,7 +263,6 @@ class Number(Field):
             raise self.validation_error("type")
 
         if not isfinite(value):
-            # inf, -inf, nan, are all invalid.
             raise self.validation_error("finite")
 
         if self.precision is not None:
@@ -276,16 +274,16 @@ class Number(Field):
             )
             value = numeric_type(decimal_val)
 
-        if self.minimum is not None and value < self.minimum:
+        if self.minimum is not None and value <= self.minimum:
             raise self.validation_error("minimum")
 
-        if self.exclusive_minimum is not None and value <= self.exclusive_minimum:
+        if self.exclusive_minimum is not None and value < self.exclusive_minimum:
             raise self.validation_error("exclusive_minimum")
 
-        if self.maximum is not None and value > self.maximum:
+        if self.maximum is not None and value >= self.maximum:
             raise self.validation_error("maximum")
 
-        if self.exclusive_maximum is not None and value >= self.exclusive_maximum:
+        if self.exclusive_maximum is not None and value > self.exclusive_maximum:
             raise self.validation_error("exclusive_maximum")
 
         if self.multiple_of is not None:
