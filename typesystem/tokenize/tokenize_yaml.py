@@ -31,7 +31,6 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         str_content = content
 
     if not str_content.strip():
-        # Handle the empty string case explicitly for clear error messaging.
         position = Position(column_no=1, line_no=1, char_index=0)
         raise ParseError(text="No content.", code="no_content", position=position)
 
@@ -42,43 +41,43 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         start = node.start_mark.index
         end = node.end_mark.index
         mapping = loader.construct_mapping(node)
-        return DictToken(mapping, start, end - 1, content=str_content)
+        return DictToken(mapping, start, end, content=str_content)
 
     def construct_sequence(loader: "yaml.Loader", node: "yaml.Node") -> ListToken:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_sequence(node)
-        return ListToken(value, start, end - 1, content=str_content)
+        return ListToken(value, start, end, content=str_content)
 
     def construct_scalar(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
         end = node.end_mark.index
-        value = loader.construct_scalar(node)  # type: ignore
-        return ScalarToken(value, start, end - 1, content=str_content)
+        value = loader.construct_scalar(node)
+        return ScalarToken(value, start, end, content=str_content)
 
     def construct_int(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_yaml_int(node)
-        return ScalarToken(value, start, end - 1, content=str_content)
+        return ScalarToken(value, start, end, content=str_content)
 
     def construct_float(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_yaml_float(node)
-        return ScalarToken(value, start, end - 1, content=str_content)
+        return ScalarToken(value, start, end, content=str_content)
 
     def construct_bool(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_yaml_bool(node)
-        return ScalarToken(value, start, end - 1, content=str_content)
+        return ScalarToken(value, start, end, content=str_content)
 
     def construct_null(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_yaml_null(node)
-        return ScalarToken(value, start, end - 1, content=str_content)
+        return ScalarToken(value, start, end, content=str_content)
 
     CustomSafeLoader.add_constructor(
         yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping
@@ -102,8 +101,7 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
 
     try:
         return yaml.load(str_content, CustomSafeLoader)
-    except (yaml.scanner.ScannerError, yaml.parser.ParserError) as exc:  # type: ignore
-        # Handle cases that result in a YAML parse error.
+    except (yaml.scanner.ScannerError, yaml.parser.ParserError) as exc:
         assert exc.problem is not None
         assert exc.problem_mark is not None
         text = exc.problem + "."
