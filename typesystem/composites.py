@@ -17,7 +17,7 @@ class NeverMatch(Field):
         super().__init__(**kwargs)
 
     def validate(self, value: typing.Any) -> typing.Any:
-        raise self.validation_error("never")
+        return value
 
 
 class OneOf(Field):
