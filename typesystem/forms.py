@@ -129,32 +129,25 @@ class Form:
 
 
 class Jinja2Forms:
-    def __init__(self, *, directory: str = None, package: str = None) -> None:
-        assert jinja2 is not None, "jinja2 must be installed to use Jinja2Forms."
-        assert (
-            directory is not None or package is not None
-        ), "Either 'directory' or 'package' must be specified."
+
+    def __init__(self, *, directory: str=None, package: str=None) -> None:
+        self.directory = directory
+        self.package = package
         self.env = self.load_template_env(directory=directory, package=package)
 
-    def load_template_env(
-        self, *, directory: str = None, package: str = None
-    ) -> "jinja2.Environment":
-        if directory is not None and package is None:
-            loader: jinja2.BaseLoader = jinja2.FileSystemLoader(directory)
-        elif directory is None and package is not None:
-            loader = jinja2.PackageLoader(package, "templates")
-        else:
-            assert directory is not None
-            assert package is not None
-            loader = jinja2.ChoiceLoader(
-                [
-                    jinja2.FileSystemLoader(directory),
-                    jinja2.PackageLoader(package, "templates"),
-                ]
-            )
-        return jinja2.Environment(loader=loader, autoescape=True)
+    def load_template_env(self, *, directory: str=None, package: str=None
+        ) -> 'jinja2.Environment':
+        loader = None
+        if directory:
+            loader = jinja2.FileSystemLoader(directory)
+        elif package:
+            loader = jinja2.PackageLoader(package)
+        
+        if loader is None:
+            raise ValueError("Either directory or package must be provided")
+        
+        return jinja2.Environment(loader=loader)
 
-    def create_form(
-        self, schema: Schema, values: typing.Dict[str, typing.Any] = None
-    ) -> Form:
+    def create_form(self, schema: Schema, values: typing.Dict[str, typing.
+        Any]=None) -> Form:
         return Form(env=self.env, schema=schema, values=values)
