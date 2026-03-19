@@ -374,7 +374,7 @@ def one_of_from_json_schema(data: dict, definitions: Definitions) -> Field:
 
 def not_from_json_schema(data: dict, definitions: Definitions) -> Field:
     negated = from_json_schema(data["not"], definitions=definitions)
-    kwargs = {"negated": negated, "default": data.get("default", NO_DEFAULT)}
+    kwargs = {"negated": negated, "default": data["not"].get("default", NO_DEFAULT)}
     return Not(**kwargs)
 
 
