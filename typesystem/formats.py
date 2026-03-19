@@ -239,8 +239,6 @@ class IPAddressFormat(BaseFormat):
     def serialize(
         self, obj: typing.Union[ipaddress.IPv4Address, ipaddress.IPv6Address, None]
     ) -> typing.Optional[str]:
-        if obj is None:
-            return None
 
         assert isinstance(obj, (ipaddress.IPv4Address, ipaddress.IPv6Address))
 
@@ -248,20 +246,18 @@ class IPAddressFormat(BaseFormat):
 
 
 class URLFormat(BaseFormat):
-    errors = {"invalid": "Must be a real URL."}
+    errors = {'invalid': 'Must be a real URL.'}
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return False
+        return isinstance(value, str)
 
     def validate(self, value: typing.Any) -> str:
-        url = urlparse(value)
-        if not all([url.scheme, url.netloc]):
+        result = urlparse(value)
+        if not all([result.scheme, result.netloc]):
             raise self.validation_error("invalid")
-
-        return str(value)
+        return value
 
     def serialize(self, obj: typing.Optional[str]) -> typing.Optional[str]:
         if obj is None:
             return None
-
         return obj
