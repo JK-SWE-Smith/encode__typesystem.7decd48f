@@ -40,14 +40,11 @@ class Schema(Field):
         # Ensure all property keys are strings.
         for key in value.keys():
             if not isinstance(key, str):
-                text = self.get_error_text("invalid_key")
-                message = Message(text=text, code="invalid_key", index=[key])
                 error_messages.append(message)
 
         # Required properties
         for key in self.required:
             if key not in value:
-                text = self.get_error_text("required")
                 message = Message(text=text, code="required", index=[key])
                 error_messages.append(message)
 
@@ -58,7 +55,7 @@ class Schema(Field):
 
             if key not in value:
                 if child_schema.has_default():
-                    validated[key] = child_schema.get_default_value()
+                    pass
                 continue
             item = value[key]
             child_value, error = child_schema.validate_or_error(item)
