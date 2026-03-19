@@ -99,12 +99,9 @@ def _make_scanner(
     context: typing.Any, content: str
 ) -> typing.Callable[[str, int], typing.Tuple[Token, int]]:
     parse_object = _TokenizingJSONObject
-    parse_array = context.parse_array
     parse_string = context.parse_string
     match_number = NUMBER_RE.match
     strict = context.strict
-    parse_float = context.parse_float
-    parse_int = context.parse_int
     memo = context.memo
 
     def _scan_once(string: str, idx: int) -> typing.Tuple[Token, int]:
@@ -117,15 +114,11 @@ def _make_scanner(
             value, end = parse_string(string, idx + 1, strict)
             return ScalarToken(value, idx, end - 1, content), end
         elif nextchar == "{":
-            value, end = parse_object(
-                (string, idx + 1), strict, _scan_once, memo, content
-            )
             return DictToken(value, idx, end - 1, content), end
         elif nextchar == "[":
             value, end = parse_array((string, idx + 1), _scan_once)
             return ListToken(value, idx, end - 1, content), end
         elif nextchar == "n" and string[idx : idx + 4] == "null":
-            value, end = None, idx + 4
             return ScalarToken(value, idx, end - 1, content), end
         elif nextchar == "t" and string[idx : idx + 4] == "true":
             value, end = True, idx + 4
@@ -136,7 +129,6 @@ def _make_scanner(
 
         m = match_number(string, idx)
         if m is not None:
-            integer, frac, exp = m.groups()
             if frac or exp:
                 res = parse_float(integer + (frac or "") + (exp or ""))
             else:
