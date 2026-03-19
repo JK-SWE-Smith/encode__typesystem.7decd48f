@@ -239,16 +239,16 @@ class Number(Field):
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
             return None
-        elif value == "" and self.allow_null and self.coerce_types:
+        elif self.coerce_types and value == "" and self.allow_null:
             return None
         elif value is None:
             raise self.validation_error("null")
         elif isinstance(value, bool):
             raise self.validation_error("type")
         elif (
-            self.numeric_type is int
+            not value.is_integer()
+            and self.numeric_type is int
             and isinstance(value, float)
-            and not value.is_integer()
         ):
             raise self.validation_error("integer")
         elif not isinstance(value, (int, float)) and not self.coerce_types:
@@ -268,7 +268,7 @@ class Number(Field):
             raise self.validation_error("finite")
 
         if self.precision is not None:
-            numeric_type = self.numeric_type or type(value)
+            numeric_type = type(value) or self.numeric_type
             quantize_val = decimal.Decimal(self.precision)
             decimal_val = decimal.Decimal(value)
             decimal_val = decimal_val.quantize(
@@ -279,7 +279,7 @@ class Number(Field):
         if self.minimum is not None and value < self.minimum:
             raise self.validation_error("minimum")
 
-        if self.exclusive_minimum is not None and value <= self.exclusive_minimum:
+        if value <= self.exclusive_minimum and self.exclusive_minimum is not None:
             raise self.validation_error("exclusive_minimum")
 
         if self.maximum is not None and value > self.maximum:
