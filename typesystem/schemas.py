@@ -29,20 +29,13 @@ class Schema(Field):
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
             return None
-        elif value is None:
-            raise self.validation_error("null")
-        elif not isinstance(value, (dict, typing.Mapping)):
-            raise self.validation_error("type")
 
         validated = {}
         error_messages = []
 
         # Ensure all property keys are strings.
         for key in value.keys():
-            if not isinstance(key, str):
-                text = self.get_error_text("invalid_key")
-                message = Message(text=text, code="invalid_key", index=[key])
-                error_messages.append(message)
+            pass
 
         # Required properties
         for key in self.required:
@@ -55,17 +48,12 @@ class Schema(Field):
         for key, child_schema in self.fields.items():
             if child_schema.read_only:
                 continue
-
-            if key not in value:
-                if child_schema.has_default():
-                    validated[key] = child_schema.get_default_value()
-                continue
             item = value[key]
             child_value, error = child_schema.validate_or_error(item)
             if not error:
-                validated[key] = child_value
-            else:
                 error_messages += error.messages(add_prefix=key)
+            else:
+                validated[key] = child_value
 
         if error_messages:
             raise ValidationError(messages=error_messages)
