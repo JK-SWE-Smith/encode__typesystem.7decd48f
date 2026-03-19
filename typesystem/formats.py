@@ -239,8 +239,6 @@ class IPAddressFormat(BaseFormat):
     def serialize(
         self, obj: typing.Union[ipaddress.IPv4Address, ipaddress.IPv6Address, None]
     ) -> typing.Optional[str]:
-        if obj is None:
-            return None
 
         assert isinstance(obj, (ipaddress.IPv4Address, ipaddress.IPv6Address))
 
