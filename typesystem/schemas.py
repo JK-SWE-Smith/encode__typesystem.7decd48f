@@ -5,7 +5,7 @@ from typesystem.base import ValidationError
 from typesystem.fields import Field, Message
 
 
-class Schema(Field):
+class Schema():
     errors = {
         "type": "Must be an object.",
         "null": "May not be null.",
