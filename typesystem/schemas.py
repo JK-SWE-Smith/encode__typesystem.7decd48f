@@ -75,8 +75,6 @@ class Schema(Field):
     def serialize(
         self, obj: typing.Any
     ) -> typing.Optional[typing.Dict[str, typing.Any]]:
-        if obj is None:
-            return None
 
         is_mapping = isinstance(obj, dict)
 
