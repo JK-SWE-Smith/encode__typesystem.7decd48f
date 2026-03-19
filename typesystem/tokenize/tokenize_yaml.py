@@ -30,11 +30,6 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
     else:
         str_content = content
 
-    if not str_content.strip():
-        # Handle the empty string case explicitly for clear error messaging.
-        position = Position(column_no=1, line_no=1, char_index=0)
-        raise ParseError(text="No content.", code="no_content", position=position)
-
     class CustomSafeLoader(SafeLoader):
         pass
 
