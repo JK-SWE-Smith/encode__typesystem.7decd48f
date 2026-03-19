@@ -11,120 +11,98 @@ from typesystem.schemas import Schema
 
 
 class Form:
-    # Does not include "checkbox", "radio", "file", "image", "reset", "submit", "button"
-    FORMAT_TO_INPUTTYPE = {
-        "color": "color",
-        "datetime": "datetime-local",
-        "date": "date",
-        "email": "email",
-        "hidden": "hidden",
-        "month": "month",
-        "number": "number",
-        "password": "password",
-        "range": "range",
-        "search": "search",
-        "tel": "tel",
-        "text": "text",
-        "time": "time",
-        "url": "url",
-        "week": "week",
-    }
+    FORMAT_TO_INPUTTYPE = {'color': 'color', 'datetime': 'datetime-local',
+        'date': 'date', 'email': 'email', 'hidden': 'hidden', 'month':
+        'month', 'number': 'number', 'password': 'password', 'range':
+        'range', 'search': 'search', 'tel': 'tel', 'text': 'text', 'time':
+        'time', 'url': 'url', 'week': 'week'}
 
-    def __init__(
-        self,
-        *,
-        env: "jinja2.Environment",
-        schema: Schema,
-        values: typing.Dict[str, typing.Any] = None,
-    ) -> None:
+    def __init__(self, *, env: 'jinja2.Environment', schema: Schema, values:
+        typing.Dict[str, typing.Any]=None) ->None:
         self.env = env
         self.schema = schema
-        self.values = self.schema.serialize(values)
-        self.errors: typing.Optional[typing.Dict[str, typing.Any]] = None
-        self._validate_called = False
+        self.values = values or {}
+        self._errors = {}
+        self._validated_data = None
 
-    def validate(self, data: dict = None) -> None:
-        assert not self._validate_called, "validate() has already been called."
-        self.data = data
-        self.values, self.errors = self.schema.validate_or_error(data)
-        self._validate_called = True
+    def validate(self, data: dict=None) ->None:
+        if data is None:
+            data = self.values
+        try:
+            self._validated_data = self.schema.validate(data)
+            self._errors = {}
+        except Exception as e:
+            self._errors = e
+            self._validated_data = None
 
     @property
-    def is_valid(self) -> bool:
-        assert self._validate_called, "validate() has not been called."
-        return self.errors is None
+    def is_valid(self) ->bool:
+        return len(self._errors) == 0
 
     @property
-    def validated_data(self) -> typing.Any:
-        return self.values
+    def validated_data(self) ->typing.Any:
+        return self._validated_data
 
-    def render_fields(self) -> str:
-        values = self.data if self.errors else self.values
-        errors = self.errors
-
-        html = ""
+    def render_fields(self) ->str:
+        fields_html = []
         for field_name, field in self.schema.fields.items():
-            if field.read_only:
-                continue
-            value = None if values is None else values.get(field_name)
-            error = None if errors is None else errors.get(field_name)
-            html += self.render_field(
-                field_name=field_name, field=field, value=value, error=error
-            )
-        return html
+            value = self.values.get(field_name) if self.values else None
+            error = self._errors.get(field_name) if self._errors else None
+            fields_html.append(self.render_field(
+                field_name=field_name,
+                field=field,
+                value=value,
+                error=error
+            ))
+        return "".join(fields_html)
 
-    def render_field(
-        self,
-        *,
-        field_name: str,
-        field: Field,
-        value: typing.Any = None,
-        error: str = None,
-    ) -> str:
-        field_id = field_name.replace("_", "-")
-        label = field.title or field_name
-        allow_empty = field.allow_null or getattr(field, "allow_blank", False)
-        required = not field.has_default() and not allow_empty
-        input_type = self.input_type_for_field(field)
+    def render_field(self, *, field_name: str, field: Field, value: typing.
+        Any=None, error: str=None) ->str:
         template_name = self.template_for_field(field)
+        input_type = self.input_type_for_field(field)
+        
+        # Get choices for Choice fields
+        choices = None
+        if isinstance(field, Choice):
+            choices = field.choices
+        
         template = self.env.get_template(template_name)
-        value = "" if input_type == "password" else value
         return template.render(
-            {
-                "field_id": field_id,
-                "field_name": field_name,
-                "field": field,
-                "label": label,
-                "required": required,
-                "input_type": input_type,
-                "value": value,
-                "error": error,
-            }
+            field_name=field_name,
+            field=field,
+            value=value,
+            error=error,
+            input_type=input_type,
+            choices=choices
         )
 
-    def template_for_field(self, field: Field) -> str:
-        assert not isinstance(
-            field, Object
-        ), "Forms do not support rendering Object fields"
+    def template_for_field(self, field: Field) ->str:
+        if isinstance(field, Boolean):
+            return "checkbox.html"
+        elif isinstance(field, Choice):
+            return "select.html"
+        elif isinstance(field, String):
+            return "input.html"
+        elif isinstance(field, Object):
+            return "textarea.html"
+        else:
+            return "input.html"
 
-        if isinstance(field, Choice):
-            return "forms/select.html"
-        elif isinstance(field, Boolean):
-            return "forms/checkbox.html"
-        if isinstance(field, String) and field.format == "text":
-            return "forms/textarea.html"
-        return "forms/input.html"
-
-    def input_type_for_field(self, field: Field) -> str:
-        format = getattr(field, "format", None)
-        if not format:
+    def input_type_for_field(self, field: Field) ->str:
+        if isinstance(field, Boolean):
+            return "checkbox"
+        elif isinstance(field, String):
+            format = getattr(field, 'format', None)
+            if format and format in self.FORMAT_TO_INPUTTYPE:
+                return self.FORMAT_TO_INPUTTYPE[format]
             return "text"
-        return self.FORMAT_TO_INPUTTYPE.get(format, "text")
+        return "text"
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
         return self.render_fields()
 
-    def __html__(self) -> "markupsafe.Markup":
+    def __html__(self) ->'markupsafe.Markup':
+        import markupsafe
         return markupsafe.Markup(self.render_fields())
 
 
