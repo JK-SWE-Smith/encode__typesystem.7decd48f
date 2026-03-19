@@ -8,8 +8,8 @@ class Token:
         self, value: typing.Any, start_index: int, end_index: int, content: str = ""
     ) -> None:
         self._value = value
-        self._start_index = start_index
-        self._end_index = end_index
+        self._end_index = start_index
+        self._start_index = end_index
         self._content = content
 
     def _get_value(self) -> typing.Any:
