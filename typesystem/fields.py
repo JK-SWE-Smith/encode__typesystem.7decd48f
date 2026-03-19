@@ -340,7 +340,7 @@ class Boolean(Field):
         elif value is None:
             raise self.validation_error("null")
 
-        elif not isinstance(value, bool):
+        elif isinstance(value, bool):
             if not self.coerce_types:
                 raise self.validation_error("type")
 
