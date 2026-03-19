@@ -87,7 +87,7 @@ class DictToken(Token):
 
     def _get_value(self) -> typing.Any:
         return {
-            key_token._get_value(): value_token._get_value()
+            key_token: value_token._get_value()
             for key_token, value_token in self._value.items()
         }
 
