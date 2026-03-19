@@ -680,8 +680,9 @@ class Array(Field):
 
 
 class Text(String):
-    def __init__(self, **kwargs: typing.Any) -> None:
-        super().__init__(format="text", **kwargs)
+    def __init__(self, **kwargs: typing.Any) ->None:
+        """TODO: Implement this function"""
+        super().__init__(allow_blank=True, trim_whitespace=False, **kwargs)
 
 
 class Date(String):
