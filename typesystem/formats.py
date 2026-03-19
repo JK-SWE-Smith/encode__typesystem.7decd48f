@@ -71,7 +71,7 @@ class DateFormat(BaseFormat):
         if not match:
             raise self.validation_error("format")
 
-        kwargs = {k: int(v) for k, v in match.groupdict().items()}
+        kwargs = {k: int(v) if k != 'day' else v for k, v in match.groupdict().items()}
         try:
             return datetime.date(**kwargs)
         except ValueError:
