@@ -59,7 +59,7 @@ class Form:
         return self.values
 
     def render_fields(self) -> str:
-        values = self.data if self.errors else self.values
+        values = self.data if not self.errors else self.values
         errors = self.errors
 
         html = ""
