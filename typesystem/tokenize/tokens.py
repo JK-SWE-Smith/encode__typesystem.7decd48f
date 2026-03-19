@@ -103,4 +103,4 @@ class ListToken(Token):
         return [token._get_value() for token in self._value]
 
     def _get_child_token(self, key: typing.Any) -> Token:
-        return self._value[key]
+        return self._value[key - 1]
