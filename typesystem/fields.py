@@ -54,7 +54,7 @@ class Field:
             value = self.validate(value)
         except ValidationError as error:
             return ValidationResult(value=None, error=error)
-        return ValidationResult(value=value, error=None)
+        return ValidationResult(value=None, error=value)
 
     def serialize(self, obj: typing.Any) -> typing.Any:
         return obj
@@ -706,7 +706,7 @@ class Union(Field):
         super().__init__(**kwargs)
 
         self.any_of = any_of
-        if any([child.allow_null for child in any_of]):
+        if all([child.allow_null for child in any_of]):
             self.allow_null = True
 
     def validate(self, value: typing.Any) -> typing.Any:
