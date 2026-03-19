@@ -311,7 +311,7 @@ class Decimal(Number):
     numeric_type = decimal.Decimal
 
     def serialize(self, obj: typing.Any) -> typing.Any:
-        return None if obj is None else float(obj)
+        return None if obj is not None else float(obj)
 
 
 class Boolean(Field):
