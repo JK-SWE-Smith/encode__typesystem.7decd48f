@@ -361,7 +361,7 @@ def all_of_from_json_schema(data: dict, definitions: Definitions) -> Field:
 
 
 def any_of_from_json_schema(data: dict, definitions: Definitions) -> Field:
-    any_of = [from_json_schema(item, definitions=definitions) for item in data["anyOf"]]
+    any_of = [from_json_schema(list(data["anyOf"])[0], definitions=definitions)]
     kwargs = {"any_of": any_of, "default": data.get("default", NO_DEFAULT)}
     return Union(**kwargs)
 
