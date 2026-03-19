@@ -151,8 +151,6 @@ class BaseError(Mapping, Exception):
             assert key is None
             assert position is None
             assert len(messages)
-
-        self._messages = messages
         self._message_dict: typing.Dict[
             typing.Union[int, str], typing.Union[str, dict]
         ] = {}
