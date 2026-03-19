@@ -129,30 +129,33 @@ class DateTimeFormat(BaseFormat):
         return isinstance(value, datetime.datetime)
 
     def validate(self, value: typing.Any) -> datetime.datetime:
+        """TODO: Implement this function"""
         match = DATETIME_REGEX.match(value)
         if not match:
             raise self.validation_error("format")
 
         groups = match.groupdict()
-        if groups["microsecond"] is not None:
+
+        # Handle microsecond padding
+        if groups["microsecond"]:
             groups["microsecond"] = groups["microsecond"].ljust(6, "0")
 
-        tzinfo_str = groups.pop("tzinfo")
-        if tzinfo_str == "Z":
-            tzinfo = datetime.timezone.utc
-        elif tzinfo_str is not None:
-            offset_mins = int(tzinfo_str[-2:]) if len(tzinfo_str) > 3 else 0
-            offset_hours = int(tzinfo_str[1:3])
-            delta = datetime.timedelta(hours=offset_hours, minutes=offset_mins)
-            if tzinfo_str[0] == "-":
-                delta = -delta
-            tzinfo = datetime.timezone(delta)
-        else:
-            tzinfo = None
+        # Parse the matched groups (excluding tzinfo which needs special handling)
+        kwargs = {k: int(v) for k, v in groups.items() if v is not None and k != "tzinfo"}
 
-        kwargs = {k: int(v) for k, v in groups.items() if v is not None}
+        # Handle timezone
+        tzinfo = groups.get("tzinfo")
+        if tzinfo:
+            if tzinfo == "Z":
+                kwargs["tzinfo"] = datetime.timezone.utc
+            else:
+                # Parse offset like "+05:30" or "-08:00"
+                sign = 1 if tzinfo[0] == "+" else -1
+                hours, minutes = map(int, tzinfo[1:].split(":"))
+                kwargs["tzinfo"] = datetime.timezone(datetime.timedelta(hours=sign * hours, minutes=sign * minutes))
+
         try:
-            return datetime.datetime(**kwargs, tzinfo=tzinfo)  # type: ignore
+            return datetime.datetime(**kwargs)
         except ValueError:
             raise self.validation_error("invalid")
 
