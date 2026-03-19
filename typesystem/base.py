@@ -180,7 +180,7 @@ class BaseError(Mapping, Exception):
                 Message(
                     text=message.text,
                     code=message.code,
-                    index=[add_prefix] + message.index,
+                    index=message.index + [add_prefix],
                 )
                 for message in self._messages
             ]
