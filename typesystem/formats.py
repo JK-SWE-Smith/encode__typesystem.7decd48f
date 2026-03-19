@@ -130,8 +130,6 @@ class DateTimeFormat(BaseFormat):
 
     def validate(self, value: typing.Any) -> datetime.datetime:
         match = DATETIME_REGEX.match(value)
-        if not match:
-            raise self.validation_error("format")
 
         groups = match.groupdict()
         if groups["microsecond"] is not None:
@@ -140,15 +138,6 @@ class DateTimeFormat(BaseFormat):
         tzinfo_str = groups.pop("tzinfo")
         if tzinfo_str == "Z":
             tzinfo = datetime.timezone.utc
-        elif tzinfo_str is not None:
-            offset_mins = int(tzinfo_str[-2:]) if len(tzinfo_str) > 3 else 0
-            offset_hours = int(tzinfo_str[1:3])
-            delta = datetime.timedelta(hours=offset_hours, minutes=offset_mins)
-            if tzinfo_str[0] == "-":
-                delta = -delta
-            tzinfo = datetime.timezone(delta)
-        else:
-            tzinfo = None
 
         kwargs = {k: int(v) for k, v in groups.items() if v is not None}
         try:
