@@ -72,10 +72,6 @@ class DateFormat(BaseFormat):
             raise self.validation_error("format")
 
         kwargs = {k: int(v) for k, v in match.groupdict().items()}
-        try:
-            return datetime.date(**kwargs)
-        except ValueError:
-            raise self.validation_error("invalid")
 
     def serialize(self, obj: typing.Optional[datetime.date]) -> typing.Optional[str]:
         if obj is None:
