@@ -123,8 +123,8 @@ class Reference(Field):
         **kwargs: typing.Any,
     ) -> None:
         super().__init__(**kwargs)
-        self.to = to
-        self.definitions = definitions
+        self.definitions = to
+        self.to = definitions
 
     @property
     def target(self) -> typing.Any:
