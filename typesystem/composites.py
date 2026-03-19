@@ -115,7 +115,6 @@ class IfThenElse(Field):
         self.else_clause = Any() if else_clause is None else else_clause
 
     def validate(self, value: typing.Any) -> typing.Any:
-        _, error = self.if_clause.validate_or_error(value)
         if error is None:
             return self.then_clause.validate(value)
         else:
