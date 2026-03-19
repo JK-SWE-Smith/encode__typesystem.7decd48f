@@ -564,35 +564,20 @@ class Array(Field):
         "unique_items": "Items must be unique.",
     }
 
-    def __init__(
-        self,
-        items: typing.Union[Field, typing.Sequence[Field]] = None,
-        additional_items: typing.Union[Field, bool] = False,
-        min_items: int = None,
-        max_items: int = None,
-        exact_items: int = None,
-        unique_items: bool = False,
-        **kwargs: typing.Any,
-    ) -> None:
+    def __init__(self, items: typing.Union[Field, typing.Sequence[Field]]=None,
+        additional_items: typing.Union[Field, bool]=False, min_items: int=None,
+        max_items: int=None, exact_items: int=None, unique_items: bool=False,
+        **kwargs: typing.Any) ->None:
         super().__init__(**kwargs)
 
-        items = list(items) if isinstance(items, (list, tuple)) else items
-
-        assert (
-            items is None
-            or isinstance(items, Field)
-            or (isinstance(items, list) and all(isinstance(i, Field) for i in items))
+        assert items is None or isinstance(items, Field) or (
+            isinstance(items, list) and all(isinstance(item, Field) for item in items)
         )
-        assert isinstance(additional_items, bool) or isinstance(additional_items, Field)
+        assert additional_items is None or isinstance(additional_items, Field) or isinstance(additional_items, bool)
         assert min_items is None or isinstance(min_items, int)
         assert max_items is None or isinstance(max_items, int)
+        assert exact_items is None or isinstance(exact_items, int)
         assert isinstance(unique_items, bool)
-
-        if isinstance(items, list):
-            if min_items is None:
-                min_items = len(items)
-            if max_items is None and (additional_items is False):
-                max_items = len(items)
 
         if exact_items is not None:
             min_items = exact_items
