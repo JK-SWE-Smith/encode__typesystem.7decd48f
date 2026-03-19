@@ -44,8 +44,9 @@ class BaseFormat:
     errors: typing.Dict[str, str] = {}
 
     def validation_error(self, code: str) -> ValidationError:
-        text = self.errors[code].format(**self.__dict__)
-        return ValidationError(text=text, code=code)
+        """TODO: Implement this function"""
+        message = self.errors.get(code, "Invalid value.")
+        return ValidationError(message)
 
     def is_native_type(self, value: typing.Any) -> bool:
         raise NotImplementedError()  # pragma: no cover
