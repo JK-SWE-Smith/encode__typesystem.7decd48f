@@ -350,11 +350,6 @@ class Boolean(Field):
             if self.allow_null and value in self.coerce_null_values:
                 return None
 
-            try:
-                value = self.coerce_values[value]
-            except (KeyError, TypeError):
-                raise self.validation_error("type")
-
         return value
 
 
