@@ -337,9 +337,30 @@ def from_json_schema_type(
 
 
 def ref_from_json_schema(data: dict, definitions: Definitions) -> Field:
-    reference_string = data["$ref"]
-    assert reference_string.startswith("#/"), "Unsupported $ref style in document."
-    return Reference(to=reference_string, definitions=definitions)
+    """Convert a JSON Schema $ref to a typesystem Reference field."""
+    ref = data["$ref"]
+    # The ref format is "#/components/schemas/{name}" or "#/definitions/{name}"
+    # We need to extract the name and look it up in definitions
+    if ref in definitions:
+        target = definitions[ref]
+        # Extract the name from the ref (e.g., "SomeName" from "#/components/schemas/SomeName")
+        if "/schemas/" in ref:
+            name = ref.split("/schemas/")[-1]
+        elif "/definitions/" in ref:
+            name = ref.split("/definitions/")[-1]
+        else:
+            name = ref.split("/")[-1]
+        return Reference(to=name, target=target, definitions=definitions)
+    else:
+        # If the reference is not in definitions, return a Reference with just the name
+        # This handles forward references
+        if "/schemas/" in ref:
+            name = ref.split("/schemas/")[-1]
+        elif "/definitions/" in ref:
+            name = ref.split("/definitions/")[-1]
+        else:
+            name = ref.split("/")[-1]
+        return Reference(to=name, definitions=definitions)
 
 
 def enum_from_json_schema(data: dict, definitions: Definitions) -> Field:
