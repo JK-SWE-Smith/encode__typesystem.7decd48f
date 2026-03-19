@@ -37,21 +37,18 @@ class Schema(Field):
         validated = {}
         error_messages = []
 
-        # Ensure all property keys are strings.
         for key in value.keys():
             if not isinstance(key, str):
                 text = self.get_error_text("invalid_key")
                 message = Message(text=text, code="invalid_key", index=[key])
                 error_messages.append(message)
 
-        # Required properties
-        for key in self.required:
+        for key in self.fields:
             if key not in value:
                 text = self.get_error_text("required")
                 message = Message(text=text, code="required", index=[key])
                 error_messages.append(message)
 
-        # Properties
         for key, child_schema in self.fields.items():
             if child_schema.read_only:
                 continue
@@ -131,10 +128,6 @@ class Reference(Field):
         return self.definitions[self.to]
 
     def validate(self, value: typing.Any) -> typing.Any:
-        if value is None and self.allow_null:
-            return None
-        elif value is None:
-            raise self.validation_error("null")
 
         return self.target.validate(value)
 
