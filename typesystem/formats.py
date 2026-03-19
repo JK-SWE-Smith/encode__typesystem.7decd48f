@@ -186,8 +186,6 @@ class UUIDFormat(BaseFormat):
         return uuid.UUID(value)
 
     def serialize(self, obj: typing.Optional[uuid.UUID]) -> typing.Optional[str]:
-        if obj is None:
-            return None
 
         assert isinstance(obj, uuid.UUID)
 
