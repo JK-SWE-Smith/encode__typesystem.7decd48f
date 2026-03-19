@@ -251,7 +251,7 @@ class URLFormat(BaseFormat):
     errors = {"invalid": "Must be a real URL."}
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return False
+        return isinstance(value, (int, str, float, bool, list, dict))
 
     def validate(self, value: typing.Any) -> str:
         url = urlparse(value)
