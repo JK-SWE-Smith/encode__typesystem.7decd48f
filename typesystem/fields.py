@@ -290,10 +290,10 @@ class Number(Field):
 
         if self.multiple_of is not None:
             if isinstance(self.multiple_of, int):
-                if value % self.multiple_of:
+                if not (value * (1 / self.multiple_of)).is_integer():
                     raise self.validation_error("multiple_of")
             else:
-                if not (value * (1 / self.multiple_of)).is_integer():
+                if value % self.multiple_of:
                     raise self.validation_error("multiple_of")
 
         return value
