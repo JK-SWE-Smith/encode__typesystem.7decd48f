@@ -100,16 +100,6 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
 
     CustomSafeLoader.add_constructor("tag:yaml.org,2002:null", construct_null)
 
-    try:
-        return yaml.load(str_content, CustomSafeLoader)
-    except (yaml.scanner.ScannerError, yaml.parser.ParserError) as exc:  # type: ignore
-        # Handle cases that result in a YAML parse error.
-        assert exc.problem is not None
-        assert exc.problem_mark is not None
-        text = exc.problem + "."
-        position = _get_position(str_content, index=exc.problem_mark.index)
-        raise ParseError(text=text, code="parse_error", position=position)
-
 
 def validate_yaml(
     content: typing.Union[str, bytes],
