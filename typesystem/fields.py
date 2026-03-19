@@ -23,70 +23,48 @@ FORMATS = {
 class Field:
     errors: typing.Dict[str, str] = {}
 
-    def __init__(
-        self,
-        *,
-        title: str = "",
-        description: str = "",
-        default: typing.Any = NO_DEFAULT,
-        allow_null: bool = False,
-        read_only: bool = False,
-    ):
-        assert isinstance(title, str)
-        assert isinstance(description, str)
-
-        if allow_null and default is NO_DEFAULT:
-            default = None
-
-        if default is not NO_DEFAULT:
-            self.default = default
-
+    def __init__(self, *, title: str='', description: str='', default:
+        typing.Any=NO_DEFAULT, allow_null: bool=False, read_only: bool=False):
         self.title = title
         self.description = description
+        self.default = default
         self.allow_null = allow_null
         self.read_only = read_only
 
     def validate(self, value: typing.Any) -> typing.Any:
-        raise NotImplementedError()  # pragma: no cover
+        if value is None and self.allow_null:
+            return None
+        elif value is NO_DEFAULT:
+            if self.has_default():
+                return self.get_default_value()
+            raise self.validation_error("null")
+        return value
 
     def validate_or_error(self, value: typing.Any) -> ValidationResult:
         try:
-            value = self.validate(value)
+            return (self.validate(value), None)
         except ValidationError as error:
-            return ValidationResult(value=None, error=error)
-        return ValidationResult(value=value, error=None)
+            return (None, error)
 
     def serialize(self, obj: typing.Any) -> typing.Any:
         return obj
 
     def has_default(self) -> bool:
-        return hasattr(self, "default")
+        return self.default is not NO_DEFAULT
 
     def get_default_value(self) -> typing.Any:
-        default = getattr(self, "default", None)
-        if callable(default):
-            return default()
-        return default
+        return self.default
 
     def validation_error(self, code: str) -> ValidationError:
         text = self.get_error_text(code)
         return ValidationError(text=text, code=code)
 
     def get_error_text(self, code: str) -> str:
-        return self.errors[code].format(**self.__dict__)
+        text = self.errors.get(code, "")
+        return text
 
-    def __or__(self, other: "Field") -> "Union":
-        if isinstance(self, Union):
-            any_of = self.any_of
-        else:
-            any_of = [self]
-
-        if isinstance(other, Union):
-            any_of += other.any_of
-        else:
-            any_of += [other]
-
-        return Union(any_of=any_of)
+    def __or__(self, other: 'Field') -> 'Union':
+        return Union(any_of=[self, other])
 
 
 class String(Field):
