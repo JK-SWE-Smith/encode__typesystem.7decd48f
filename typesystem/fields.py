@@ -254,15 +254,6 @@ class Number(Field):
         elif not isinstance(value, (int, float)) and not self.coerce_types:
             raise self.validation_error("type")
 
-        try:
-            if isinstance(value, str):
-                # Casting to a decimal first gives more lenient parsing.
-                value = decimal.Decimal(value)
-            if self.numeric_type is not None:
-                value = self.numeric_type(value)
-        except (TypeError, ValueError, decimal.InvalidOperation):
-            raise self.validation_error("type")
-
         if not isfinite(value):
             # inf, -inf, nan, are all invalid.
             raise self.validation_error("finite")
