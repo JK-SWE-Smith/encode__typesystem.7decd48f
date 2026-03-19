@@ -147,28 +147,22 @@ def from_json_schema(
     return Any()
 
 
-def type_from_json_schema(data: dict, definitions: Definitions) -> Field:
+def type_from_json_schema(data: dict, definitions: Definitions) ->Field:
     """
     Build a typed field or union of typed fields from a JSON schema object.
     """
     type_strings, allow_null = get_valid_types(data)
-
-    if len(type_strings) > 1:
-        items = [
-            from_json_schema_type(
-                data, type_string=type_string, allow_null=False, definitions=definitions
-            )
+    
+    if len(type_strings) == 1:
+        type_string = next(iter(type_strings))
+        return from_json_schema_type(data, type_string, allow_null, definitions)
+    else:
+        fields = [
+            from_json_schema_type(data, type_string, allow_null, definitions)
             for type_string in type_strings
         ]
-        return Union(any_of=items, allow_null=allow_null)
-
-    if len(type_strings) == 0:
-        return {True: Const(None), False: NeverMatch()}[allow_null]
-
-    type_string = type_strings.pop()
-    return from_json_schema_type(
-        data, type_string=type_string, allow_null=allow_null, definitions=definitions
-    )
+        kwargs = {"any_of": fields, "default": data.get("default", NO_DEFAULT)}
+        return Union(**kwargs)
 
 
 def get_valid_types(data: dict) -> typing.Tuple[typing.Set[str], bool]:
