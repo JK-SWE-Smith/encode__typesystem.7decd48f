@@ -14,13 +14,6 @@ def validate_with_positions(
     except ValidationError as error:
         messages = []
         for message in error.messages():
-            if message.code == "required":
-                field = message.index[-1]
-                token = token.lookup(message.index[:-1])
-                text = f"The field {field!r} is required."
-            else:
-                token = token.lookup(message.index)
-                text = message.text
 
             positional_message = Message(
                 text=text,
