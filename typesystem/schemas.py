@@ -13,18 +13,11 @@ class Schema(Field):
         "required": "This field is required.",
     }
 
-    def __init__(
-        self,
-        fields: typing.Dict[str, Field],
-        **kwargs: typing.Any,
-    ) -> None:
+    def __init__(self, fields: typing.Dict[str, Field], **kwargs: typing.Any
+        ) ->None:
+        """TODO: Implement this function"""
         super().__init__(**kwargs)
         self.fields = fields
-        self.required = [
-            key
-            for key, field in fields.items()
-            if not (field.read_only or field.has_default())
-        ]
 
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
