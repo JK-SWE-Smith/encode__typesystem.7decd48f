@@ -455,96 +455,65 @@ class Object(Field):
             return None
         elif value is None:
             raise self.validation_error("null")
-        elif not isinstance(value, (dict, typing.Mapping)):
+        elif not isinstance(value, dict):
             raise self.validation_error("type")
 
+        # Check min_properties
+        if self.min_properties is not None and len(value) < self.min_properties:
+            if self.min_properties == 1:
+                raise self.validation_error("empty")
+            raise self.validation_error("min_properties")
+
+        # Check max_properties
+        if self.max_properties is not None and len(value) > self.max_properties:
+            raise self.validation_error("max_properties")
+
+        # Check required properties
+        if self.required:
+            missing_keys = set(self.required) - set(value.keys())
+            if missing_keys:
+                raise self.validation_error("required")
+
+        # Validate property names if property_names field is provided
+        if self.property_names is not None:
+            for key in value.keys():
+                validated_key, error = self.property_names.validate_or_error(key)
+                if error:
+                    raise self.validation_error("invalid_key")
+
+        # Validate each property
         validated = {}
-        error_messages = []
+        error_messages: typing.List[Message] = []
 
-        # Ensure all property keys are strings.
-        for key in value.keys():
-            if not isinstance(key, str):
-                text = self.get_error_text("invalid_key")
-                message = Message(text=text, code="invalid_key", index=[key])
-                error_messages.append(message)
-            elif self.property_names is not None:
-                _, error = self.property_names.validate_or_error(key)
-                if error is not None:
-                    text = self.get_error_text("invalid_property")
-                    message = Message(text=text, code="invalid_property", index=[key])
-                    error_messages.append(message)
+        for key, val in value.items():
+            field = None
 
-        # Min/Max properties
-        if self.min_properties is not None:
-            if len(value) < self.min_properties:
-                if self.min_properties == 1:
-                    raise self.validation_error("empty")
-                else:
-                    raise self.validation_error("min_properties")
-        if self.max_properties is not None:
-            if len(value) > self.max_properties:
-                raise self.validation_error("max_properties")
-
-        # Required properties
-        for key in self.required:
-            if key not in value:
-                text = self.get_error_text("required")
-                message = Message(text=text, code="required", index=[key])
-                error_messages.append(message)
-
-        # Properties
-        for key, child_schema in self.properties.items():
-            if key not in value:
-                if child_schema.has_default():
-                    validated[key] = child_schema.get_default_value()
-                continue
-            item = value[key]
-            child_value, error = child_schema.validate_or_error(item)
-            if not error:
-                validated[key] = child_value
+            # Check properties first
+            if key in self.properties:
+                field = self.properties[key]
             else:
-                error_messages += error.messages(add_prefix=key)
+                # Check pattern_properties
+                if self.pattern_properties:
+                    for pattern, pattern_field in self.pattern_properties.items():
+                        if re.match(pattern, key):
+                            field = pattern_field
+                            break
 
-        # Pattern properties
-        if self.pattern_properties:
-            for key in list(value.keys()):
-                for pattern, child_schema in self.pattern_properties.items():
-                    if isinstance(key, str) and re.search(pattern, key):
-                        item = value[key]
-                        child_value, error = child_schema.validate_or_error(item)
-                        if not error:
-                            validated[key] = child_value
-                        else:
-                            error_messages += error.messages(add_prefix=key)
+                # If no field found, check additional_properties
+                if field is None:
+                    if isinstance(self.additional_properties, Field):
+                        field = self.additional_properties
+                    elif self.additional_properties is False:
+                        raise self.validation_error("invalid_property")
 
-        # Additional properties
-        validated_keys = set(validated.keys())
-        error_keys = set(
-            [message.index[0] for message in error_messages if message.index]
-        )
-
-        remaining = [
-            key for key in value.keys() if key not in validated_keys | error_keys
-        ]
-
-        if self.additional_properties is True:
-            for key in remaining:
-                validated[key] = value[key]
-        elif self.additional_properties is False:
-            for key in remaining:
-                text = self.get_error_text("invalid_property")
-                message = Message(text=text, code="invalid_property", key=key)
-                error_messages.append(message)
-        elif self.additional_properties is not None:
-            assert isinstance(self.additional_properties, Field)
-            child_schema = self.additional_properties
-            for key in remaining:
-                item = value[key]
-                child_value, error = child_schema.validate_or_error(item)
-                if not error:
-                    validated[key] = child_value
-                else:
+            if field is not None:
+                validated_val, error = field.validate_or_error(val)
+                if error:
                     error_messages += error.messages(add_prefix=key)
+                else:
+                    validated[key] = validated_val
+            else:
+                validated[key] = val
 
         if error_messages:
             raise ValidationError(messages=error_messages)
