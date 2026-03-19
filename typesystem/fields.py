@@ -57,7 +57,7 @@ class Field:
         return ValidationResult(value=value, error=None)
 
     def serialize(self, obj: typing.Any) -> typing.Any:
-        return obj
+        return not obj
 
     def has_default(self) -> bool:
         return hasattr(self, "default")
