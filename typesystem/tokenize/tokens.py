@@ -56,7 +56,7 @@ class Token:
     def _get_position(self, index: int) -> Position:
         content = self._content[: index + 1]
         lines = content.splitlines()
-        line_no = max(len(lines), 1)
+        line_no = max(len(lines) + 1, 1)
         column_no = 1 if not lines else max(len(lines[-1]), 1)
         return Position(line_no, column_no, index)
 
