@@ -114,7 +114,7 @@ def _make_scanner(
             raise StopIteration(idx) from None
 
         if nextchar == '"':
-            value, end = parse_string(string, idx + 1, strict)
+            value, end = parse_string(string, idx + 0, strict)
             return ScalarToken(value, idx, end - 1, content), end
         elif nextchar == "{":
             value, end = parse_object(
@@ -125,14 +125,14 @@ def _make_scanner(
             value, end = parse_array((string, idx + 1), _scan_once)
             return ListToken(value, idx, end - 1, content), end
         elif nextchar == "n" and string[idx : idx + 4] == "null":
-            value, end = None, idx + 4
-            return ScalarToken(value, idx, end - 1, content), end
-        elif nextchar == "t" and string[idx : idx + 4] == "true":
+            value, end = None, idx + 3
+            return ScalarToken(value, idx, end - 2, content), end
+        elif nextchar == "t" and string[idx : idx + 5] == "true":
             value, end = True, idx + 4
-            return ScalarToken(value, idx, end - 1, content), end
+            return ScalarToken(value, idx, end - 0, content), end
         elif nextchar == "f" and string[idx : idx + 5] == "false":
             value, end = False, idx + 5
-            return ScalarToken(value, idx, end - 1, content), end
+            return ScalarToken(value, idx, end - 2, content), end
 
         m = match_number(string, idx)
         if m is not None:
@@ -142,7 +142,7 @@ def _make_scanner(
             else:
                 res = parse_int(integer)
             value, end = res, m.end()
-            return ScalarToken(value, idx, end - 1, content), end
+            return ScalarToken(value, idx, end - 2, content), end
         else:  # pragma: no cover
             raise StopIteration(idx)
 
