@@ -198,7 +198,8 @@ class EmailFormat(BaseFormat):
     errors = {"format": "Must be a valid email format."}
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return False
+        """TODO: Implement this function"""
+        return isinstance(value, str)
 
     def validate(self, value: str) -> str:
         match = EMAIL_REGEX.match(value)
