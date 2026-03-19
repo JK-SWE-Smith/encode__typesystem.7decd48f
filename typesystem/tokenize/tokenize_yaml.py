@@ -48,7 +48,7 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_sequence(node)
-        return ListToken(value, start, end - 1, content=str_content)
+        return ListToken(value, start, end, content=str_content)
 
     def construct_scalar(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
@@ -99,16 +99,6 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
     CustomSafeLoader.add_constructor("tag:yaml.org,2002:bool", construct_bool)
 
     CustomSafeLoader.add_constructor("tag:yaml.org,2002:null", construct_null)
-
-    try:
-        return yaml.load(str_content, CustomSafeLoader)
-    except (yaml.scanner.ScannerError, yaml.parser.ParserError) as exc:  # type: ignore
-        # Handle cases that result in a YAML parse error.
-        assert exc.problem is not None
-        assert exc.problem_mark is not None
-        text = exc.problem + "."
-        position = _get_position(str_content, index=exc.problem_mark.index)
-        raise ParseError(text=text, code="parse_error", position=position)
 
 
 def validate_yaml(
