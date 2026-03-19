@@ -59,19 +59,22 @@ class Form:
         return self.values
 
     def render_fields(self) -> str:
-        values = self.data if self.errors else self.values
-        errors = self.errors
-
-        html = ""
-        for field_name, field in self.schema.fields.items():
-            if field.read_only:
-                continue
-            value = None if values is None else values.get(field_name)
-            error = None if errors is None else errors.get(field_name)
-            html += self.render_field(
-                field_name=field_name, field=field, value=value, error=error
+        """TODO: Implement this function"""
+        field_definitions = self.schema.fields
+        rendered = []
+        for field_name in field_definitions:
+            field = field_definitions[field_name]
+            value = self.values.get(field_name) if self.values else None
+            error = self.errors.get(field_name) if self.errors else None
+            rendered.append(
+                self.render_field(
+                    field_name=field_name,
+                    field=field,
+                    value=value,
+                    error=error,
+                )
             )
-        return html
+        return "".join(rendered)
 
     def render_field(
         self,
