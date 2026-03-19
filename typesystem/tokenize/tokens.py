@@ -22,8 +22,10 @@ class Token:
         raise NotImplementedError  # pragma: nocover
 
     @property
+    @property
     def string(self) -> str:
-        return self._content[self._start_index : self._end_index + 1]
+        """TODO: Implement this function"""
+        return self._content[self._start_index:self._end_index]
 
     @property
     def value(self) -> typing.Any:
