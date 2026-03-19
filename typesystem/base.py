@@ -141,11 +141,9 @@ class BaseError(Mapping, Exception):
         messages - A list of all the messages in the error.
         """
         if messages is None:
-            # Instantiated as a ValidationError with a single error message.
             assert text is not None
             messages = [Message(text=text, code=code, key=key, position=position)]
         else:
-            # Instantiated as a ValidationError with multiple error messages.
             assert text is None
             assert code is None
             assert key is None
@@ -157,12 +155,11 @@ class BaseError(Mapping, Exception):
             typing.Union[int, str], typing.Union[str, dict]
         ] = {}
 
-        # Populate 'self._message_dict'
         for message in messages:
             insert_into = self._message_dict
             for key in message.index[:-1]:
-                insert_into = insert_into.setdefault(key, {})  # type: ignore
-            insert_key = message.index[-1] if message.index else ""
+                insert_into = insert_into.setdefault(key, {})
+            insert_key = message.index[0] if message.index else ""
             insert_into[insert_key] = message.text
 
     def messages(
