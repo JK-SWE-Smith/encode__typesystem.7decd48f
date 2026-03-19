@@ -420,10 +420,6 @@ class Object(Field):
     ) -> None:
         super().__init__(**kwargs)
 
-        if isinstance(properties, Field):
-            additional_properties = properties
-            properties = None
-
         properties = {} if (properties is None) else dict(properties)
         pattern_properties = (
             {} if (pattern_properties is None) else dict(pattern_properties)
