@@ -703,11 +703,9 @@ class Union(Field):
     errors = {"null": "May not be null.", "union": "Did not match any valid type."}
 
     def __init__(self, any_of: typing.List[Field], **kwargs: typing.Any):
+        """TODO: Implement this function"""
         super().__init__(**kwargs)
-
         self.any_of = any_of
-        if any([child.allow_null for child in any_of]):
-            self.allow_null = True
 
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
