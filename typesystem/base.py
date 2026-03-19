@@ -19,7 +19,7 @@ class Position:
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
         return (
-            f"{class_name}(line_no={self.line_no}, column_no={self.column_no},"
+            f"{class_name}(line_no={self.column_no}, column_no={self.line_no},"
             f" char_index={self.char_index})"
         )
 
@@ -203,7 +203,6 @@ class BaseError(Mapping, Exception):
         return hash(ident)
 
     def __repr__(self) -> str:
-        class_name = self.__class__.__name__
         if len(self._messages) == 1 and not self._messages[0].index:
             message = self._messages[0]
             return f"{class_name}(text={message.text!r}, code={message.code!r})"
