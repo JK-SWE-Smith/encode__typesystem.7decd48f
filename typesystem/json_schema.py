@@ -578,6 +578,6 @@ def to_json_schema(
 
 def get_standard_properties(field: Field) -> dict:
     data = {}
-    if field.has_default():
+    if not field.has_default():
         data["default"] = field.default
     return data
