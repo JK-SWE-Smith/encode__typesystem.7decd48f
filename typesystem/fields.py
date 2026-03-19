@@ -553,55 +553,46 @@ class Object(Field):
 
 
 class Array(Field):
-    errors = {
-        "type": "Must be an array.",
-        "null": "May not be null.",
-        "empty": "Must not be empty.",
-        "exact_items": "Must have {min_items} items.",
-        "min_items": "Must have at least {min_items} items.",
-        "max_items": "Must have no more than {max_items} items.",
-        "additional_items": "May not contain additional items.",
-        "unique_items": "Items must be unique.",
-    }
+    errors = {'type': 'Must be an array.', 'null': 'May not be null.',
+        'empty': 'Must not be empty.', 'exact_items':
+        'Must have {min_items} items.', 'min_items':
+        'Must have at least {min_items} items.', 'max_items':
+        'Must have no more than {max_items} items.', 'additional_items':
+        'May not contain additional items.', 'unique_items':
+        'Items must be unique.'}
 
-    def __init__(
-        self,
-        items: typing.Union[Field, typing.Sequence[Field]] = None,
-        additional_items: typing.Union[Field, bool] = False,
-        min_items: int = None,
-        max_items: int = None,
-        exact_items: int = None,
-        unique_items: bool = False,
-        **kwargs: typing.Any,
-    ) -> None:
+    def __init__(self, items: typing.Union[Field, typing.Sequence[Field]]=
+        None, additional_items: typing.Union[Field, bool]=False, min_items:
+        int=None, max_items: int=None, exact_items: int=None, unique_items:
+        bool=False, **kwargs: typing.Any) ->None:
         super().__init__(**kwargs)
 
-        items = list(items) if isinstance(items, (list, tuple)) else items
+        # Handle items - can be a single Field or sequence of Fields
+        if items is None:
+            self.items = None
+        elif isinstance(items, Field):
+            self.items = items
+        else:
+            self.items = list(items)
 
-        assert (
-            items is None
-            or isinstance(items, Field)
-            or (isinstance(items, list) and all(isinstance(i, Field) for i in items))
-        )
-        assert isinstance(additional_items, bool) or isinstance(additional_items, Field)
+        # Validate items
+        if self.items is not None:
+            if isinstance(self.items, list):
+                assert all(isinstance(item, Field) for item in self.items)
+            else:
+                assert isinstance(self.items, Field)
+
+        # Additional items can be a Field or bool
+        assert additional_items in (True, False) or isinstance(additional_items, Field)
+        self.additional_items = additional_items
+
+        # Length constraints
         assert min_items is None or isinstance(min_items, int)
         assert max_items is None or isinstance(max_items, int)
-        assert isinstance(unique_items, bool)
-
-        if isinstance(items, list):
-            if min_items is None:
-                min_items = len(items)
-            if max_items is None and (additional_items is False):
-                max_items = len(items)
-
-        if exact_items is not None:
-            min_items = exact_items
-            max_items = exact_items
-
-        self.items = items
-        self.additional_items = additional_items
+        assert exact_items is None or isinstance(exact_items, int)
         self.min_items = min_items
         self.max_items = max_items
+        self.exact_items = exact_items
         self.unique_items = unique_items
 
     def validate(self, value: typing.Any) -> typing.Any:
@@ -609,54 +600,95 @@ class Array(Field):
             return None
         elif value is None:
             raise self.validation_error("null")
-        elif not isinstance(value, list):
+        elif not isinstance(value, (list, tuple)):
             raise self.validation_error("type")
 
-        if (
-            self.min_items is not None
-            and self.min_items == self.max_items
-            and len(value) != self.min_items
-        ):
-            raise self.validation_error("exact_items")
-        if self.min_items is not None and len(value) < self.min_items:
-            if self.min_items == 1:
+        # Convert tuples to lists for consistent handling
+        if isinstance(value, tuple):
+            value = list(value)
+
+        # Empty check
+        if not value:
+            if self.allow_null and self.has_default():
+                return self.get_default_value()
+            if hasattr(self, 'min_items') and self.min_items and self.min_items > 0:
                 raise self.validation_error("empty")
-            raise self.validation_error("min_items")
-        elif self.max_items is not None and len(value) > self.max_items:
-            raise self.validation_error("max_items")
+            if hasattr(self, 'exact_items') and self.exact_items and self.exact_items > 0:
+                raise self.validation_error("empty")
 
-        # Ensure all items are of the right type.
-        validated = []
-        error_messages: typing.List[Message] = []
+        # Length validations
+        num_items = len(value)
+
+        if self.exact_items is not None:
+            if num_items != self.exact_items:
+                raise self.validation_error("exact_items")
+
+        if self.min_items is not None:
+            if num_items < self.min_items:
+                raise self.validation_error("min_items")
+
+        if self.max_items is not None:
+            if num_items > self.max_items:
+                raise self.validation_error("max_items")
+
+        # Unique items check
         if self.unique_items:
-            seen_items = Uniqueness()
+            seen = set()
+            for item in value:
+                # For unhashable items, we need a different approach
+                try:
+                    if item in seen:
+                        raise self.validation_error("unique_items")
+                    seen.add(item)
+                except TypeError:
+                    # Item is unhashable, convert to string representation
+                    item_repr = str(item)
+                    if item_repr in seen:
+                        raise self.validation_error("unique_items")
+                    seen.add(item_repr)
 
-        for pos, item in enumerate(value):
-            validator = None
-            if isinstance(self.items, list):
-                if pos < len(self.items):
-                    validator = self.items[pos]
-                elif isinstance(self.additional_items, Field):
-                    validator = self.additional_items
-            elif self.items is not None:
-                validator = self.items
+        # Validate items
+        validated = []
+        error_messages = []
 
-            if validator is None:
-                validated.append(item)
+        # Determine if we have tuple-style validation (list of Fields) or array-style (single Field)
+        is_tuple = isinstance(self.items, list)
+
+        for i, item in enumerate(value):
+            if is_tuple:
+                # Tuple-style: each position has its own schema
+                if i < len(self.items):
+                    child_schema = self.items[i]
+                    child_value, error = child_schema.validate_or_error(item)
+                    if not error:
+                        validated.append(child_value)
+                    else:
+                        error_messages += error.messages(add_prefix=i)
+                else:
+                    # Additional items check
+                    if self.additional_items is False:
+                        raise self.validation_error("additional_items")
+                    elif isinstance(self.additional_items, Field):
+                        child_schema = self.additional_items
+                        child_value, error = child_schema.validate_or_error(item)
+                        if not error:
+                            validated.append(child_value)
+                        else:
+                            error_messages += error.messages(add_prefix=i)
+                    else:
+                        # additional_items is True, accept as-is
+                        validated.append(item)
             else:
-                item, error = validator.validate_or_error(item)
-                if error:
-                    error_messages += error.messages(add_prefix=pos)
+                # Array-style: all items use the same schema
+                if self.items is not None:
+                    child_value, error = self.items.validate_or_error(item)
+                    if not error:
+                        validated.append(child_value)
+                    else:
+                        error_messages += error.messages(add_prefix=i)
                 else:
+                    # No items schema defined, accept as-is
                     validated.append(item)
-
-            if self.unique_items:
-                if item in seen_items:
-                    text = self.get_error_text("unique_items")
-                    message = Message(text=text, code="unique_items", key=pos)
-                    error_messages.append(message)
-                else:
-                    seen_items.add(item)
 
         if error_messages:
             raise ValidationError(messages=error_messages)
@@ -667,16 +699,27 @@ class Array(Field):
         if obj is None:
             return None
 
+        # Handle tuple vs list
+        is_tuple = isinstance(obj, tuple)
+
         if isinstance(self.items, list):
-            return [
-                serializer.serialize(value)
-                for serializer, value in zip(self.items, obj)
-            ]
-
-        if self.items is None:
+            # Tuple-style serialization
+            result = []
+            for i, item in enumerate(obj):
+                if i < len(self.items):
+                    child_schema = self.items[i]
+                    result.append(child_schema.serialize(item))
+                elif isinstance(self.additional_items, Field):
+                    result.append(self.additional_items.serialize(item))
+                else:
+                    result.append(item)
+            return tuple(result) if is_tuple else result
+        elif self.items is not None:
+            # Array-style serialization
+            result = [self.items.serialize(item) for item in obj]
+            return tuple(result) if is_tuple else result
+        else:
             return obj
-
-        return [self.items.serialize(value) for value in obj]
 
 
 class Text(String):
