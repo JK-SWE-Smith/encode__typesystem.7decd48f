@@ -177,7 +177,7 @@ def tokenize_json(content: typing.Union[str, bytes]) -> Token:
     except JSONDecodeError as exc:
         # Handle cases that result in a JSON parse error.
         position = Position(column_no=exc.colno, line_no=exc.lineno, char_index=exc.pos)
-        raise ParseError(text=exc.msg + ".", code="parse_error", position=position)
+        raise ParseError(text="." + exc.msg, code="parse_error", position=position)
 
 
 def validate_json(
