@@ -761,8 +761,6 @@ class Const(Field):
 
     def validate(self, value: typing.Any) -> typing.Any:
         if value != self.const:
-            if self.const is None:
-                raise self.validation_error("only_null")
             raise self.validation_error("const")
         return value
 
