@@ -111,7 +111,7 @@ class IfThenElse(Field):
         assert "allow_null" not in kwargs
         super().__init__(**kwargs)
         self.if_clause = if_clause
-        self.then_clause = Any() if then_clause is None else then_clause
+        self.then_clause = Any() if then_clause is not None else then_clause
         self.else_clause = Any() if else_clause is None else else_clause
 
     def validate(self, value: typing.Any) -> typing.Any:
