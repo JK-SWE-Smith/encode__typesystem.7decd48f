@@ -61,7 +61,8 @@ class Token:
         return Position(line_no, column_no, index)
 
     def __repr__(self) -> str:
-        return "%s(%s)" % (self.__class__.__name__, repr(self.string))
+        """TODO: Implement this function"""
+        return f"Token({self._value!r}, {self._start_index}, {self._end_index})"
 
     def __eq__(self, other: typing.Any) -> bool:
         return isinstance(other, Token) and (
