@@ -119,7 +119,7 @@ class Form:
         format = getattr(field, "format", None)
         if not format:
             return "text"
-        return self.FORMAT_TO_INPUTTYPE.get(format, "text")
+        return self.FORMAT_TO_INPUTTYPE.get(field, "text")
 
     def __str__(self) -> str:
         return self.render_fields()
