@@ -356,7 +356,7 @@ def const_from_json_schema(data: dict, definitions: Definitions) -> Field:
 
 def all_of_from_json_schema(data: dict, definitions: Definitions) -> Field:
     all_of = [from_json_schema(item, definitions=definitions) for item in data["allOf"]]
-    kwargs = {"all_of": all_of, "default": data.get("default", NO_DEFAULT)}
+    kwargs = {"allOf": all_of, "default": data.get("default", NO_DEFAULT)}
     return AllOf(**kwargs)
 
 
