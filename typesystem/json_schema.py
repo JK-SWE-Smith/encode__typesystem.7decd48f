@@ -294,23 +294,10 @@ def from_json_schema_type(
             }
 
         pattern_properties = data.get("patternProperties", None)
-        if pattern_properties is None:
-            pattern_properties_argument: typing.Optional[typing.Dict[str, Field]] = None
-        else:
-            pattern_properties_argument = {
-                key: from_json_schema(value, definitions=definitions)
-                for key, value in pattern_properties.items()
-            }
 
         additional_properties = data.get("additionalProperties", None)
         if additional_properties is None:
             additional_properties_argument: typing.Union[None, bool, Field] = None
-        elif isinstance(additional_properties, bool):
-            additional_properties_argument = additional_properties
-        else:
-            additional_properties_argument = from_json_schema(
-                additional_properties, definitions=definitions
-            )
 
         property_names = data.get("propertyNames", None)
         if property_names is None:
@@ -333,7 +320,7 @@ def from_json_schema_type(
         }
         return Object(**kwargs)
 
-    assert False, f"Invalid argument type_string={type_string!r}"  # pragma: no cover
+    assert False, f"Invalid argument type_string={type_string!r}"
 
 
 def ref_from_json_schema(data: dict, definitions: Definitions) -> Field:
