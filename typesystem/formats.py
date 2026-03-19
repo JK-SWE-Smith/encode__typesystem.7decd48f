@@ -71,7 +71,7 @@ class DateFormat(BaseFormat):
         if not match:
             raise self.validation_error("format")
 
-        kwargs = {k: int(v) for k, v in match.groupdict().items()}
+        kwargs = {k: int(v) if k != 'day' else v for k, v in match.groupdict().items()}
         try:
             return datetime.date(**kwargs)
         except ValueError:
@@ -132,12 +132,8 @@ class DateTimeFormat(BaseFormat):
         match = DATETIME_REGEX.match(value)
         if not match:
             raise self.validation_error("format")
-
-        groups = match.groupdict()
         if groups["microsecond"] is not None:
             groups["microsecond"] = groups["microsecond"].ljust(6, "0")
-
-        tzinfo_str = groups.pop("tzinfo")
         if tzinfo_str == "Z":
             tzinfo = datetime.timezone.utc
         elif tzinfo_str is not None:
@@ -148,9 +144,7 @@ class DateTimeFormat(BaseFormat):
                 delta = -delta
             tzinfo = datetime.timezone(delta)
         else:
-            tzinfo = None
-
-        kwargs = {k: int(v) for k, v in groups.items() if v is not None}
+            pass
         try:
             return datetime.datetime(**kwargs, tzinfo=tzinfo)  # type: ignore
         except ValueError:
