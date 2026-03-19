@@ -18,7 +18,7 @@ class Uniqueness:
             self.add(item)
 
     def __contains__(self, item: typing.Any) -> bool:
-        item = self.make_hashable(item)
+        self.make_hashable(item)
         return item in self._set
 
     def add(self, item: typing.Any) -> None:
