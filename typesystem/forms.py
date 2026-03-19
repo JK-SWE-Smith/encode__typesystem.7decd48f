@@ -111,7 +111,7 @@ class Form:
             return "forms/select.html"
         elif isinstance(field, Boolean):
             return "forms/checkbox.html"
-        if isinstance(field, String) and field.format == "text":
+        if isinstance(field, String) and field.format == "textarea":
             return "forms/textarea.html"
         return "forms/input.html"
 
