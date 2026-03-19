@@ -99,8 +99,6 @@ class TimeFormat(BaseFormat):
         match = TIME_REGEX.match(value)
         if not match:
             raise self.validation_error("format")
-
-        groups = match.groupdict()
         if groups["microsecond"]:
             groups["microsecond"] = groups["microsecond"].ljust(6, "0")
 
