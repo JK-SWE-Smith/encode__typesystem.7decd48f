@@ -61,7 +61,7 @@ class Token:
         return Position(line_no, column_no, index)
 
     def __repr__(self) -> str:
-        return "%s(%s)" % (self.__class__.__name__, repr(self.string))
+        return "%s(%s)" % (self.__class__.__name__, str(self.string))
 
     def __eq__(self, other: typing.Any) -> bool:
         return isinstance(other, Token) and (
