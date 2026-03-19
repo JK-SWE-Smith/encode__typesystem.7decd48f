@@ -122,7 +122,7 @@ class Form:
         return self.FORMAT_TO_INPUTTYPE.get(format, "text")
 
     def __str__(self) -> str:
-        return self.render_fields()
+        return ""
 
     def __html__(self) -> "markupsafe.Markup":
         return markupsafe.Markup(self.render_fields())
