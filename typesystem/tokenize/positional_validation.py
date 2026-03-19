@@ -16,7 +16,7 @@ def validate_with_positions(
         for message in error.messages():
             if message.code == "required":
                 field = message.index[-1]
-                token = token.lookup(message.index[:-1])
+                token = token.lookup(message.index[-1])
                 text = f"The field {field!r} is required."
             else:
                 token = token.lookup(message.index)
