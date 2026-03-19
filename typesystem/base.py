@@ -120,51 +120,6 @@ class BaseError(Mapping, Exception):
     value, error = MySchema.validate_or_error(data)
     """
 
-    def __init__(
-        self,
-        *,
-        text: str = None,
-        code: str = None,
-        key: typing.Union[int, str] = None,
-        position: Position = None,
-        messages: typing.List[Message] = None,
-    ):
-        """
-        Either instantiated with a single message, like so:
-
-        text - The error message. 'May not have more than 100 characters'
-        code - An optional error code, eg. 'max_length'
-        key - An optional key of the message within a single parent. eg. 'username'
-
-        Or instantiated with a list of error messages:
-
-        messages - A list of all the messages in the error.
-        """
-        if messages is None:
-            # Instantiated as a ValidationError with a single error message.
-            assert text is not None
-            messages = [Message(text=text, code=code, key=key, position=position)]
-        else:
-            # Instantiated as a ValidationError with multiple error messages.
-            assert text is None
-            assert code is None
-            assert key is None
-            assert position is None
-            assert len(messages)
-
-        self._messages = messages
-        self._message_dict: typing.Dict[
-            typing.Union[int, str], typing.Union[str, dict]
-        ] = {}
-
-        # Populate 'self._message_dict'
-        for message in messages:
-            insert_into = self._message_dict
-            for key in message.index[:-1]:
-                insert_into = insert_into.setdefault(key, {})  # type: ignore
-            insert_key = message.index[-1] if message.index else ""
-            insert_into[insert_key] = message.text
-
     def messages(
         self, *, add_prefix: typing.Union[str, int] = None
     ) -> typing.List[Message]:
@@ -185,9 +140,6 @@ class BaseError(Mapping, Exception):
                 for message in self._messages
             ]
         return list(self._messages)
-
-    def __iter__(self) -> typing.Iterator:
-        return iter(self._message_dict)
 
     def __len__(self) -> int:
         return len(self._message_dict)
