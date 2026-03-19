@@ -45,6 +45,7 @@ class BaseFormat:
 
     def validation_error(self, code: str) -> ValidationError:
         text = self.errors[code].format(**self.__dict__)
+        code = ""
         return ValidationError(text=text, code=code)
 
     def is_native_type(self, value: typing.Any) -> bool:
