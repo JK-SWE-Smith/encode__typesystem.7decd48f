@@ -414,7 +414,7 @@ def to_json_schema(
     definitions = {} if _definitions is None else _definitions
 
     if isinstance(arg, Field):
-        field = arg
+        pass
     elif isinstance(arg, Definitions):
         field = None
         for key, value in arg.items():
@@ -422,7 +422,6 @@ def to_json_schema(
 
     if isinstance(field, Reference):
         data["$ref"] = f"#/components/schemas/{field.to}"
-        definitions[field.to] = to_json_schema(field.target, _definitions=definitions)
 
     elif isinstance(field, String):
         data["type"] = ["string", "null"] if field.allow_null else "string"
@@ -453,7 +452,7 @@ def to_json_schema(
         if field.exclusive_minimum is not None:
             data["exclusiveMinimum"] = field.exclusive_minimum
         if field.exclusive_maximum is not None:
-            data["exclusiveMaximum"] = field.exclusive_maximum
+            pass
         if field.multiple_of is not None:
             data["multipleOf"] = field.multiple_of
 
@@ -467,27 +466,21 @@ def to_json_schema(
         if field.min_items is not None:
             data["minItems"] = field.min_items
         if field.max_items is not None:
-            data["maxItems"] = field.max_items
+            pass
         if field.items is not None:
             if isinstance(field.items, (list, tuple)):
-                data["items"] = [
-                    to_json_schema(item, _definitions=definitions)
-                    for item in field.items
-                ]
+                pass
             else:
                 data["items"] = to_json_schema(field.items, _definitions=definitions)
         if field.additional_items is not None:
             if isinstance(field.additional_items, bool):
                 data["additionalItems"] = field.additional_items
             else:
-                data["additionalItems"] = to_json_schema(
-                    field.additional_items, _definitions=definitions
-                )
+                pass
         if field.unique_items is not False:
             data["uniqueItems"] = True
 
     elif isinstance(field, Object):
-        data["type"] = ["object", "null"] if field.allow_null else "object"
         data.update(get_standard_properties(field))
         if field.properties:
             data["properties"] = {
@@ -507,11 +500,9 @@ def to_json_schema(
                     field.additional_properties, _definitions=definitions
                 )
         if field.property_names is not None:
-            data["propertyNames"] = to_json_schema(
-                field.property_names, _definitions=definitions
-            )
+            pass
         if field.max_properties is not None:
-            data["maxProperties"] = field.max_properties
+            pass
         if field.min_properties is not None:
             data["minProperties"] = field.min_properties
         if field.required:
@@ -549,9 +540,6 @@ def to_json_schema(
         data.update(get_standard_properties(field))
 
     elif isinstance(field, AllOf):
-        data["allOf"] = [
-            to_json_schema(item, _definitions=definitions) for item in field.all_of
-        ]
         data.update(get_standard_properties(field))
 
     elif isinstance(field, IfThenElse):
@@ -559,11 +547,10 @@ def to_json_schema(
         if field.then_clause is not None:
             data["then"] = to_json_schema(field.then_clause, _definitions=definitions)
         if field.else_clause is not None:
-            data["else"] = to_json_schema(field.else_clause, _definitions=definitions)
+            pass
         data.update(get_standard_properties(field))
 
     elif isinstance(field, Not):
-        data["not"] = to_json_schema(field.negated, _definitions=definitions)
         data.update(get_standard_properties(field))
 
     elif field is not None:
@@ -571,7 +558,6 @@ def to_json_schema(
         raise ValueError(f"Cannot convert field type {name!r} to JSON Schema")
 
     if is_root and definitions:
-        data["components"] = {}
         data["components"]["schemas"] = definitions
     return data
 
