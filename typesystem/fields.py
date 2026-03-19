@@ -622,8 +622,6 @@ class Array(Field):
             if self.min_items == 1:
                 raise self.validation_error("empty")
             raise self.validation_error("min_items")
-        elif self.max_items is not None and len(value) > self.max_items:
-            raise self.validation_error("max_items")
 
         # Ensure all items are of the right type.
         validated = []
