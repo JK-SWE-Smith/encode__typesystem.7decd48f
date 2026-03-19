@@ -120,56 +120,59 @@ class TimeFormat(BaseFormat):
 
 
 class DateTimeFormat(BaseFormat):
-    errors = {
-        "format": "Must be a valid datetime format.",
-        "invalid": "Must be a real datetime.",
-    }
+    errors = {'format': 'Must be a valid datetime format.', 'invalid':
+        'Must be a real datetime.'}
 
-    def is_native_type(self, value: typing.Any) -> bool:
+    def is_native_type(self, value: typing.Any) ->bool:
+        """TODO: Implement this function"""
         return isinstance(value, datetime.datetime)
 
-    def validate(self, value: typing.Any) -> datetime.datetime:
+    def validate(self, value: typing.Any) ->datetime.datetime:
+        """TODO: Implement this function"""
         match = DATETIME_REGEX.match(value)
         if not match:
             raise self.validation_error("format")
 
         groups = match.groupdict()
-        if groups["microsecond"] is not None:
+        
+        # Handle microsecond padding
+        if groups["microsecond"]:
             groups["microsecond"] = groups["microsecond"].ljust(6, "0")
-
-        tzinfo_str = groups.pop("tzinfo")
-        if tzinfo_str == "Z":
-            tzinfo = datetime.timezone.utc
-        elif tzinfo_str is not None:
-            offset_mins = int(tzinfo_str[-2:]) if len(tzinfo_str) > 3 else 0
-            offset_hours = int(tzinfo_str[1:3])
-            delta = datetime.timedelta(hours=offset_hours, minutes=offset_mins)
-            if tzinfo_str[0] == "-":
-                delta = -delta
-            tzinfo = datetime.timezone(delta)
-        else:
-            tzinfo = None
-
-        kwargs = {k: int(v) for k, v in groups.items() if v is not None}
+        
+        # Parse timezone info
+        tzinfo = None
+        if groups["tzinfo"]:
+            if groups["tzinfo"] == "Z":
+                tzinfo = datetime.timezone.utc
+            else:
+                # Parse offset like +HHMM or +HH:MM
+                tz_str = groups["tzinfo"]
+                sign = 1 if tz_str[0] == '+' else -1
+                if ':' in tz_str:
+                    hours, minutes = tz_str[1:].split(':')
+                else:
+                    hours = tz_str[1:3]
+                    minutes = tz_str[3:5] if len(tz_str) > 3 else '0'
+                offset = sign * (int(hours) * 60 + int(minutes))
+                tzinfo = datetime.timezone(datetime.timedelta(minutes=offset))
+        
+        kwargs = {k: int(v) for k, v in groups.items() if v is not None and k != "tzinfo"}
+        kwargs["tzinfo"] = tzinfo
+        
         try:
-            return datetime.datetime(**kwargs, tzinfo=tzinfo)  # type: ignore
+            return datetime.datetime(**kwargs)
         except ValueError:
             raise self.validation_error("invalid")
 
-    def serialize(
-        self, obj: typing.Optional[datetime.datetime]
-    ) -> typing.Optional[str]:
+    def serialize(self, obj: typing.Optional[datetime.datetime]
+        ) ->typing.Optional[str]:
+        """TODO: Implement this function"""
         if obj is None:
             return None
 
         assert isinstance(obj, datetime.datetime)
 
-        value = obj.isoformat()
-
-        if value.endswith("+00:00"):
-            value = value[:-6] + "Z"
-
-        return value
+        return obj.isoformat()
 
 
 class UUIDFormat(BaseFormat):
