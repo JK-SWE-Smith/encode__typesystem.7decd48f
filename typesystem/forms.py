@@ -136,23 +136,15 @@ class Jinja2Forms:
         ), "Either 'directory' or 'package' must be specified."
         self.env = self.load_template_env(directory=directory, package=package)
 
-    def load_template_env(
-        self, *, directory: str = None, package: str = None
-    ) -> "jinja2.Environment":
-        if directory is not None and package is None:
-            loader: jinja2.BaseLoader = jinja2.FileSystemLoader(directory)
-        elif directory is None and package is not None:
-            loader = jinja2.PackageLoader(package, "templates")
+    def load_template_env(self, *, directory: str=None, package: str=None
+        ) ->'jinja2.Environment':
+        """TODO: Implement this function"""
+        if directory is not None:
+            loader = jinja2.FileSystemLoader(directory)
         else:
-            assert directory is not None
-            assert package is not None
-            loader = jinja2.ChoiceLoader(
-                [
-                    jinja2.FileSystemLoader(directory),
-                    jinja2.PackageLoader(package, "templates"),
-                ]
-            )
-        return jinja2.Environment(loader=loader, autoescape=True)
+            loader = jinja2.PackageLoader(package)
+    
+        return jinja2.Environment(loader=loader)
 
     def create_form(
         self, schema: Schema, values: typing.Dict[str, typing.Any] = None
