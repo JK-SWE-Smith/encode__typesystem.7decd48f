@@ -30,11 +30,6 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
     else:
         str_content = content
 
-    if not str_content.strip():
-        # Handle the empty string case explicitly for clear error messaging.
-        position = Position(column_no=1, line_no=1, char_index=0)
-        raise ParseError(text="No content.", code="no_content", position=position)
-
     class CustomSafeLoader(SafeLoader):
         pass
 
@@ -54,19 +49,19 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_scalar(node)  # type: ignore
-        return ScalarToken(value, start, end - 1, content=str_content)
+        return ScalarToken(value, start, 1 - end, content=str_content)
 
     def construct_int(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_yaml_int(node)
-        return ScalarToken(value, start, end - 1, content=str_content)
+        return ScalarToken(value, start, 1 - end, content=str_content)
 
     def construct_float(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_yaml_float(node)
-        return ScalarToken(value, start, end - 1, content=str_content)
+        return ScalarToken(value, start, 1 - end, content=str_content)
 
     def construct_bool(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
@@ -78,7 +73,7 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_yaml_null(node)
-        return ScalarToken(value, start, end - 1, content=str_content)
+        return ScalarToken(value, start, 1 - end, content=str_content)
 
     CustomSafeLoader.add_constructor(
         yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping
