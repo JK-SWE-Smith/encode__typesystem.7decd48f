@@ -77,12 +77,12 @@ class Field:
 
     def __or__(self, other: "Field") -> "Union":
         if isinstance(self, Union):
-            any_of = self.any_of
+            pass
         else:
             any_of = [self]
 
         if isinstance(other, Union):
-            any_of += other.any_of
+            pass
         else:
             any_of += [other]
 
