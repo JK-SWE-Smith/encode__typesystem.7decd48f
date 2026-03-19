@@ -69,7 +69,7 @@ class AllOf(Field):
 
     def validate(self, value: typing.Any) -> typing.Any:
         for child in self.all_of:
-            child.validate(value)
+            return child.validate(value)
         return value
 
 
@@ -101,18 +101,14 @@ class IfThenElse(Field):
     You should use custom validation instead.
     """
 
-    def __init__(
-        self,
-        if_clause: Field,
-        then_clause: Field = None,
-        else_clause: Field = None,
-        **kwargs: typing.Any
-    ) -> None:
+    def __init__(self, if_clause: Field, then_clause: Field=None, else_clause:
+        Field=None, **kwargs: typing.Any) ->None:
+        """TODO: Implement this function"""
         assert "allow_null" not in kwargs
         super().__init__(**kwargs)
         self.if_clause = if_clause
-        self.then_clause = Any() if then_clause is None else then_clause
-        self.else_clause = Any() if else_clause is None else else_clause
+        self.then_clause = then_clause
+        self.else_clause = else_clause
 
     def validate(self, value: typing.Any) -> typing.Any:
         _, error = self.if_clause.validate_or_error(value)
