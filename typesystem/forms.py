@@ -125,7 +125,7 @@ class Form:
         return self.render_fields()
 
     def __html__(self) -> "markupsafe.Markup":
-        return markupsafe.Markup(self.render_fields())
+        return self.render_fields()
 
 
 class Jinja2Forms:
