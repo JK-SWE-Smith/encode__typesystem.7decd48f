@@ -107,44 +107,36 @@ JSONSchema = (
 definitions["JSONSchema"] = JSONSchema
 
 
-def from_json_schema(
-    data: typing.Union[bool, dict], definitions: Definitions = None
-) -> Field:
-    if isinstance(data, bool):
-        return {True: Any(), False: NeverMatch()}[data]
-
+def from_json_schema(data: typing.Union[bool, dict], definitions:
+    Definitions=None) ->Field:
+    """TODO: Implement this function"""
     if definitions is None:
-        definitions = Definitions()
-        for key, value in data.get("components", {}).get("schemas", {}).items():
-            ref = f"#/components/schemas/{key}"
-            definitions[ref] = from_json_schema(value, definitions=definitions)
+        definitions = {}
 
+    if data is True:
+        return Any()
+    elif data is False:
+        return NeverMatch()
+
+    # Handle special keywords in order
     if "$ref" in data:
-        return ref_from_json_schema(data, definitions=definitions)
-
-    constraints = []  # typing.List[Field]
-    if any([property_name in data for property_name in TYPE_CONSTRAINTS]):
-        constraints.append(type_from_json_schema(data, definitions=definitions))
-    if "enum" in data:
-        constraints.append(enum_from_json_schema(data, definitions=definitions))
-    if "const" in data:
-        constraints.append(const_from_json_schema(data, definitions=definitions))
-    if "allOf" in data:
-        constraints.append(all_of_from_json_schema(data, definitions=definitions))
-    if "anyOf" in data:
-        constraints.append(any_of_from_json_schema(data, definitions=definitions))
-    if "oneOf" in data:
-        constraints.append(one_of_from_json_schema(data, definitions=definitions))
-    if "not" in data:
-        constraints.append(not_from_json_schema(data, definitions=definitions))
-    if "if" in data:
-        constraints.append(if_then_else_from_json_schema(data, definitions=definitions))
-
-    if len(constraints) == 1:
-        return constraints[0]
-    elif len(constraints) > 1:
-        return AllOf(constraints)
-    return Any()
+        return ref_from_json_schema(data, definitions)
+    elif "enum" in data:
+        return enum_from_json_schema(data, definitions)
+    elif "const" in data:
+        return const_from_json_schema(data, definitions)
+    elif "allOf" in data:
+        return all_of_from_json_schema(data, definitions)
+    elif "anyOf" in data:
+        return any_of_from_json_schema(data, definitions)
+    elif "oneOf" in data:
+        return one_of_from_json_schema(data, definitions)
+    elif "not" in data:
+        return not_from_json_schema(data, definitions)
+    elif "if" in data:
+        return if_then_else_from_json_schema(data, definitions)
+    else:
+        return type_from_json_schema(data, definitions)
 
 
 def type_from_json_schema(data: dict, definitions: Definitions) -> Field:
