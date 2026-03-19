@@ -29,51 +29,6 @@ class Message:
     An individual error message, within a ValidationError.
     """
 
-    def __init__(
-        self,
-        *,
-        text: str,
-        code: str = None,
-        key: typing.Union[int, str] = None,
-        index: typing.List[typing.Union[int, str]] = None,
-        position: Position = None,
-        start_position: Position = None,
-        end_position: Position = None,
-    ):
-        """
-        text - The error message. 'May not have more than 100 characters'
-        code - An optional error code, eg. 'max_length'
-        key - An optional key of the message within a single parent. eg. 'username'
-        index - The index of the message
-            within a nested object. eg. ['users', 3, 'username']
-
-        Optionally either:
-
-        position - The start and end position of the error message
-            within the raw content.
-
-        Or:
-
-        start_position - The start position of the error message within the raw content.
-        end_position - The end position of the error message within the raw content.
-        """
-        self.text = text
-        self.code = "custom" if code is None else code
-        if key is not None:
-            assert index is None
-            self.index = [key]
-        else:
-            self.index = [] if index is None else index
-
-        if position is None:
-            self.start_position = start_position
-            self.end_position = end_position
-        else:
-            assert start_position is None
-            assert end_position is None
-            self.start_position = position
-            self.end_position = position
-
     def __eq__(self, other: typing.Any) -> bool:
         return isinstance(other, Message) and (
             self.text == other.text
