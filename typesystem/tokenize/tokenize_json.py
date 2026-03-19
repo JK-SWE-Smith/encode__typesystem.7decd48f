@@ -95,62 +95,127 @@ def _TokenizingJSONObject(
     return dict(pairs), end
 
 
-def _make_scanner(
-    context: typing.Any, content: str
-) -> typing.Callable[[str, int], typing.Tuple[Token, int]]:
-    parse_object = _TokenizingJSONObject
-    parse_array = context.parse_array
-    parse_string = context.parse_string
-    match_number = NUMBER_RE.match
-    strict = context.strict
-    parse_float = context.parse_float
-    parse_int = context.parse_int
-    memo = context.memo
+def _make_scanner(context: typing.Any, content: str) -> typing.Callable[[str,
+    int], typing.Tuple[Token, int]]:
+    """TODO: Implement this function"""
+    from json.decoder import scanstring
 
-    def _scan_once(string: str, idx: int) -> typing.Tuple[Token, int]:
-        try:
-            nextchar = string[idx]
-        except IndexError:
-            raise StopIteration(idx) from None
+    def scan_once(s: str, end: int) -> typing.Tuple[Token, int]:
+        # Skip whitespace
+        end = WHITESPACE.match(s, end).end()
+
+        # Look at the next character to determine what to parse
+        nextchar = s[end]
 
         if nextchar == '"':
-            value, end = parse_string(string, idx + 1, strict)
-            return ScalarToken(value, idx, end - 1, content), end
-        elif nextchar == "{":
-            value, end = parse_object(
-                (string, idx + 1), strict, _scan_once, memo, content
+            # String
+            start = end
+            try:
+                value, end = scanstring(s, end, context.strict)
+            except StopIteration:
+                raise JSONDecodeError("Expecting value", s, end)
+            value = ScalarToken(value, start, end - 1, content)
+            return value, end
+        elif nextchar == '{':
+            # Object
+            start = end
+            obj, end = _TokenizingJSONObject(
+                (s, end + 1), context.strict, scan_once, context.memo, content
             )
-            return DictToken(value, idx, end - 1, content), end
-        elif nextchar == "[":
-            value, end = parse_array((string, idx + 1), _scan_once)
-            return ListToken(value, idx, end - 1, content), end
-        elif nextchar == "n" and string[idx : idx + 4] == "null":
-            value, end = None, idx + 4
-            return ScalarToken(value, idx, end - 1, content), end
-        elif nextchar == "t" and string[idx : idx + 4] == "true":
-            value, end = True, idx + 4
-            return ScalarToken(value, idx, end - 1, content), end
-        elif nextchar == "f" and string[idx : idx + 5] == "false":
-            value, end = False, idx + 5
-            return ScalarToken(value, idx, end - 1, content), end
-
-        m = match_number(string, idx)
-        if m is not None:
-            integer, frac, exp = m.groups()
-            if frac or exp:
-                res = parse_float(integer + (frac or "") + (exp or ""))
+            obj = DictToken(obj, start, end, content)
+            return obj, end
+        elif nextchar == '[':
+            # Array
+            start = end
+            end += 1
+            values: typing.List[Token] = []
+            values_append = values.append
+            # Skip whitespace
+            end = WHITESPACE.match(s, end).end()
+            if s[end] == ']':
+                return ListToken(values, start, end + 1, content), end + 1
+            while True:
+                try:
+                    value, end = scan_once(s, end)
+                except StopIteration:
+                    raise JSONDecodeError("Expecting value", s, end)
+                values_append(value)
+                # Skip whitespace after value
+                end = WHITESPACE.match(s, end).end()
+                if s[end] == ']':
+                    end += 1
+                    break
+                if s[end] != ',':
+                    raise JSONDecodeError("Expecting ',' delimiter", s, end)
+                end += 1
+                # Skip whitespace after comma
+                end = WHITESPACE.match(s, end).end()
+            return ListToken(values, start, end, content), end
+        elif nextchar == 'n':
+            # null
+            start = end
+            if s[end:end + 4] != "null":
+                raise JSONDecodeError("Expecting 'null'", s, end)
+            value = ScalarToken(None, start, end + 4, content)
+            return value, end + 4
+        elif nextchar == 't':
+            # true
+            start = end
+            if s[end:end + 4] != "true":
+                raise JSONDecodeError("Expecting 'true'", s, end)
+            value = ScalarToken(True, start, end + 4, content)
+            return value, end + 4
+        elif nextchar == 'f':
+            # false
+            start = end
+            if s[end:end + 5] != "false":
+                raise JSONDecodeError("Expecting 'false'", s, end)
+            value = ScalarToken(False, start, end + 5, content)
+            return value, end + 5
+        else:
+            # Number
+            start = end
+            if s[end] == '-':
+                end += 1
+            # Follow the logic in JSONDecoder for number parsing
+            if end >= len(s):
+                raise JSONDecodeError("Expecting value", s, end)
+            char = s[end]
+            if char < '0' or char > '9':
+                raise JSONDecodeError("Expecting value", s, end)
+            if char == '0':
+                end += 1
+                if end < len(s) and s[end] in '0123456789':
+                    raise JSONDecodeError("Expecting value", s, end)
             else:
-                res = parse_int(integer)
-            value, end = res, m.end()
-            return ScalarToken(value, idx, end - 1, content), end
-        else:  # pragma: no cover
-            raise StopIteration(idx)
+                while end < len(s) and s[end] >= '0' and s[end] <= '9':
+                    end += 1
+            # Fractional part
+            if end < len(s) and s[end] == '.':
+                end += 1
+                if end >= len(s) or s[end] < '0' or s[end] > '9':
+                    raise JSONDecodeError("Expecting value", s, end)
+                while end < len(s) and s[end] >= '0' and s[end] <= '9':
+                    end += 1
+            # Exponent part
+            if end < len(s) and s[end] in 'eE':
+                end += 1
+                if end < len(s) and s[end] in '-+':
+                    end += 1
+                if end >= len(s) or s[end] < '0' or s[end] > '9':
+                    raise JSONDecodeError("Expecting value", s, end)
+                while end < len(s) and s[end] >= '0' and s[end] <= '9':
+                    end += 1
 
-    def scan_once(string: str, idx: int) -> typing.Tuple[Token, int]:
-        try:
-            return _scan_once(string, idx)
-        finally:
-            memo.clear()
+            num_str = s[start:end]
+            # Convert to int or float
+            if '.' in num_str or 'e' in num_str or 'E' in num_str:
+                value = float(num_str)
+            else:
+                value = int(num_str)
+
+            value = ScalarToken(value, start, end, content)
+            return value, end
 
     return scan_once
 
