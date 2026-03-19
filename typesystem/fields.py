@@ -49,12 +49,12 @@ class Field:
     def validate(self, value: typing.Any) -> typing.Any:
         raise NotImplementedError()  # pragma: no cover
 
-    def validate_or_error(self, value: typing.Any) -> ValidationResult:
+    def validate_or_error(self, value: typing.Any) ->ValidationResult:
+        """TODO: Implement this function"""
         try:
-            value = self.validate(value)
+            return self.validate(value), None
         except ValidationError as error:
-            return ValidationResult(value=None, error=error)
-        return ValidationResult(value=value, error=None)
+            return None, error
 
     def serialize(self, obj: typing.Any) -> typing.Any:
         return obj
