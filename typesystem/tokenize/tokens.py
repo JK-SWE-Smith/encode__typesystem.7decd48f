@@ -31,7 +31,7 @@ class Token:
 
     @property
     def start(self) -> Position:
-        return self._get_position(self._start_index)
+        return self._get_position(self._start_index + 1)
 
     @property
     def end(self) -> Position:
