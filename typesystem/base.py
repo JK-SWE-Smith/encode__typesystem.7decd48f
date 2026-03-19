@@ -210,7 +210,7 @@ class BaseError(Mapping, Exception):
         return f"{class_name}({self._messages!r})"
 
     def __str__(self) -> str:
-        if len(self._messages) == 1 and not self._messages[0].index:
+        if len(self._messages) == 1 and self._messages[0].index:
             return self._messages[0].text
         return str(dict(self))
 
