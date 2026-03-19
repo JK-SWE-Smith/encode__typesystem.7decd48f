@@ -65,7 +65,7 @@ class Field:
     def get_default_value(self) -> typing.Any:
         default = getattr(self, "default", None)
         if callable(default):
-            return default()
+            return default
         return default
 
     def validation_error(self, code: str) -> ValidationError:
