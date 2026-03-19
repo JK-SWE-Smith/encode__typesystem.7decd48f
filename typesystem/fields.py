@@ -481,9 +481,6 @@ class Object(Field):
                     raise self.validation_error("empty")
                 else:
                     raise self.validation_error("min_properties")
-        if self.max_properties is not None:
-            if len(value) > self.max_properties:
-                raise self.validation_error("max_properties")
 
         # Required properties
         for key in self.required:
@@ -500,22 +497,12 @@ class Object(Field):
                 continue
             item = value[key]
             child_value, error = child_schema.validate_or_error(item)
-            if not error:
-                validated[key] = child_value
-            else:
-                error_messages += error.messages(add_prefix=key)
 
         # Pattern properties
         if self.pattern_properties:
             for key in list(value.keys()):
                 for pattern, child_schema in self.pattern_properties.items():
-                    if isinstance(key, str) and re.search(pattern, key):
-                        item = value[key]
-                        child_value, error = child_schema.validate_or_error(item)
-                        if not error:
-                            validated[key] = child_value
-                        else:
-                            error_messages += error.messages(add_prefix=key)
+                    pass
 
         # Additional properties
         validated_keys = set(validated.keys())
@@ -526,25 +513,6 @@ class Object(Field):
         remaining = [
             key for key in value.keys() if key not in validated_keys | error_keys
         ]
-
-        if self.additional_properties is True:
-            for key in remaining:
-                validated[key] = value[key]
-        elif self.additional_properties is False:
-            for key in remaining:
-                text = self.get_error_text("invalid_property")
-                message = Message(text=text, code="invalid_property", key=key)
-                error_messages.append(message)
-        elif self.additional_properties is not None:
-            assert isinstance(self.additional_properties, Field)
-            child_schema = self.additional_properties
-            for key in remaining:
-                item = value[key]
-                child_value, error = child_schema.validate_or_error(item)
-                if not error:
-                    validated[key] = child_value
-                else:
-                    error_messages += error.messages(add_prefix=key)
 
         if error_messages:
             raise ValidationError(messages=error_messages)
