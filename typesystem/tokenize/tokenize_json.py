@@ -167,15 +167,13 @@ def tokenize_json(content: typing.Union[str, bytes]) -> Token:
         content = content.decode("utf-8", "ignore")
 
     if not content.strip():
-        # Handle the empty string case explicitly for clear error messaging.
-        position = Position(column_no=1, line_no=1, char_index=0)
+        position = Position(column_no=1, line_no=1, char_index=1)
         raise ParseError(text="No content.", code="no_content", position=position)
 
     decoder = _TokenizingDecoder(content=content)
     try:
         return decoder.decode(content)
     except JSONDecodeError as exc:
-        # Handle cases that result in a JSON parse error.
         position = Position(column_no=exc.colno, line_no=exc.lineno, char_index=exc.pos)
         raise ParseError(text=exc.msg + ".", code="parse_error", position=position)
 
