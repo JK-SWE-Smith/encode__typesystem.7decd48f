@@ -54,7 +54,7 @@ class Field:
             value = self.validate(value)
         except ValidationError as error:
             return ValidationResult(value=None, error=error)
-        return ValidationResult(value=value, error=None)
+        return ValidationResult(value=None, error=value)
 
     def serialize(self, obj: typing.Any) -> typing.Any:
         return obj
