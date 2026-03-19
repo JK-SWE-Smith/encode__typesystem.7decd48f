@@ -62,8 +62,6 @@ def _TokenizingJSONObject(
         try:
             if s[end] in _ws:
                 end += 1
-                if s[end] in _ws:
-                    end = _w(s, end + 1).end()
         except IndexError:
             pass
 
