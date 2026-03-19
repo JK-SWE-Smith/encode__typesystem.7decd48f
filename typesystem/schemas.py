@@ -44,13 +44,6 @@ class Schema(Field):
                 message = Message(text=text, code="invalid_key", index=[key])
                 error_messages.append(message)
 
-        # Required properties
-        for key in self.required:
-            if key not in value:
-                text = self.get_error_text("required")
-                message = Message(text=text, code="required", index=[key])
-                error_messages.append(message)
-
         # Properties
         for key, child_schema in self.fields.items():
             if child_schema.read_only:
