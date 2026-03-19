@@ -6,88 +6,52 @@ from typesystem.fields import Field, Message
 
 
 class Schema(Field):
-    errors = {
-        "type": "Must be an object.",
-        "null": "May not be null.",
-        "invalid_key": "All object keys must be strings.",
-        "required": "This field is required.",
-    }
+    errors = {'type': 'Must be an object.', 'null': 'May not be null.',
+        'invalid_key': 'All object keys must be strings.', 'required':
+        'This field is required.'}
 
-    def __init__(
-        self,
-        fields: typing.Dict[str, Field],
-        **kwargs: typing.Any,
-    ) -> None:
+    def __init__(self, fields: typing.Dict[str, Field], **kwargs: typing.Any
+        ) -> None:
         super().__init__(**kwargs)
         self.fields = fields
-        self.required = [
-            key
-            for key, field in fields.items()
-            if not (field.read_only or field.has_default())
-        ]
 
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
             return None
         elif value is None:
             raise self.validation_error("null")
-        elif not isinstance(value, (dict, typing.Mapping)):
+
+        if not isinstance(value, dict):
             raise self.validation_error("type")
 
-        validated = {}
-        error_messages = []
-
-        # Ensure all property keys are strings.
-        for key in value.keys():
-            if not isinstance(key, str):
-                text = self.get_error_text("invalid_key")
-                message = Message(text=text, code="invalid_key", index=[key])
-                error_messages.append(message)
-
-        # Required properties
-        for key in self.required:
+        errors = {}
+        for key in self.fields:
+            field = self.fields[key]
             if key not in value:
-                text = self.get_error_text("required")
-                message = Message(text=text, code="required", index=[key])
-                error_messages.append(message)
-
-        # Properties
-        for key, child_schema in self.fields.items():
-            if child_schema.read_only:
-                continue
-
-            if key not in value:
-                if child_schema.has_default():
-                    validated[key] = child_schema.get_default_value()
-                continue
-            item = value[key]
-            child_value, error = child_schema.validate_or_error(item)
-            if not error:
-                validated[key] = child_value
+                if field.is_required:
+                    errors[key] = [self.errors['required']]
             else:
-                error_messages += error.messages(add_prefix=key)
+                try:
+                    field.validate(value[key])
+                except ValidationError as e:
+                    errors[key] = e.messages
 
-        if error_messages:
-            raise ValidationError(messages=error_messages)
+        if errors:
+            raise ValidationError(errors)
 
-        return validated
+        return value
 
-    def serialize(
-        self, obj: typing.Any
-    ) -> typing.Optional[typing.Dict[str, typing.Any]]:
+    def serialize(self, obj: typing.Any) -> typing.Optional[typing.Dict[str,
+        typing.Any]]:
         if obj is None:
             return None
 
-        is_mapping = isinstance(obj, dict)
+        result = {}
+        for key in self.fields:
+            if key in obj:
+                result[key] = self.fields[key].serialize(obj[key])
 
-        ret = {}
-        for key, field in self.fields.items():
-            try:
-                value = obj[key] if is_mapping else getattr(obj, key)
-            except (KeyError, AttributeError):
-                continue
-            ret[key] = field.serialize(value)
-        return ret
+        return result
 
 
 class Definitions(MutableMapping):
