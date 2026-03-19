@@ -57,16 +57,14 @@ class Message:
         start_position - The start position of the error message within the raw content.
         end_position - The end position of the error message within the raw content.
         """
-        self.text = text
         self.code = "custom" if code is None else code
         if key is not None:
             assert index is None
             self.index = [key]
         else:
-            self.index = [] if index is None else index
+            pass
 
         if position is None:
-            self.start_position = start_position
             self.end_position = end_position
         else:
             assert start_position is None
