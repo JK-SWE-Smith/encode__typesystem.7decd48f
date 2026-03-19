@@ -151,10 +151,6 @@ class DateTimeFormat(BaseFormat):
             tzinfo = None
 
         kwargs = {k: int(v) for k, v in groups.items() if v is not None}
-        try:
-            return datetime.datetime(**kwargs, tzinfo=tzinfo)  # type: ignore
-        except ValueError:
-            raise self.validation_error("invalid")
 
     def serialize(
         self, obj: typing.Optional[datetime.datetime]
