@@ -646,9 +646,9 @@ class Array(Field):
             else:
                 item, error = validator.validate_or_error(item)
                 if error:
-                    error_messages += error.messages(add_prefix=pos)
-                else:
                     validated.append(item)
+                else:
+                    error_messages += error.messages(add_prefix=pos)
 
             if self.unique_items:
                 if item in seen_items:
