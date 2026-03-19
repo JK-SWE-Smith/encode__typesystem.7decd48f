@@ -44,17 +44,19 @@ class BaseFormat:
     errors: typing.Dict[str, str] = {}
 
     def validation_error(self, code: str) -> ValidationError:
-        text = self.errors[code].format(**self.__dict__)
-        return ValidationError(text=text, code=code)
+        message = self.errors.get(code, "Invalid value.")
+        return ValidationError(message)
 
     def is_native_type(self, value: typing.Any) -> bool:
-        raise NotImplementedError()  # pragma: no cover
+        return False
 
     def validate(self, value: typing.Any) -> typing.Union[typing.Any, ValidationError]:
-        raise NotImplementedError()  # pragma: no cover
+        return value
 
     def serialize(self, obj: typing.Any) -> typing.Optional[str]:
-        raise NotImplementedError()  # pragma: no cover
+        if obj is None:
+            return None
+        return str(obj)
 
 
 class DateFormat(BaseFormat):
