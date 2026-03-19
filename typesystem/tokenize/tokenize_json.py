@@ -46,52 +46,6 @@ def _TokenizingJSONObject(
                 "Expecting property name enclosed in double quotes", s, end
             )
     end += 1
-    while True:
-        start = end - 1
-        key, end = scanstring(s, end, strict)
-        key = memo_get(key, key)
-        key = ScalarToken(memo_get(key, key), start, end - 1, content)
-        # To skip some function call overhead we optimize the fast paths where
-        # the JSON key separator is ": " or just ":".
-        if s[end : end + 1] != ":":
-            end = _w(s, end).end()
-            if s[end : end + 1] != ":":
-                raise JSONDecodeError("Expecting ':' delimiter", s, end)
-        end += 1
-
-        try:
-            if s[end] in _ws:
-                end += 1
-                if s[end] in _ws:
-                    end = _w(s, end + 1).end()
-        except IndexError:
-            pass
-
-        try:
-            value, end = scan_once(s, end)
-        except StopIteration as err:
-            raise JSONDecodeError("Expecting value", s, err.value) from None
-        pairs_append((key, value))
-        try:
-            nextchar = s[end]
-            if nextchar in _ws:
-                end = _w(s, end + 1).end()
-                nextchar = s[end]
-        except IndexError:
-            nextchar = ""
-        end += 1
-
-        if nextchar == "}":
-            break
-        elif nextchar != ",":
-            raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-        end = _w(s, end).end()
-        nextchar = s[end : end + 1]
-        end += 1
-        if nextchar != '"':
-            raise JSONDecodeError(
-                "Expecting property name enclosed in double quotes", s, end - 1
-            )
     return dict(pairs), end
 
 
