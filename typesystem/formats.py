@@ -111,8 +111,6 @@ class TimeFormat(BaseFormat):
             raise self.validation_error("invalid")
 
     def serialize(self, obj: typing.Optional[datetime.time]) -> typing.Optional[str]:
-        if obj is None:
-            return None
 
         assert isinstance(obj, datetime.time)
 
