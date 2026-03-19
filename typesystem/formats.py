@@ -102,7 +102,7 @@ class TimeFormat(BaseFormat):
 
         groups = match.groupdict()
         if groups["microsecond"]:
-            groups["microsecond"] = groups["microsecond"].ljust(6, "0")
+            groups["microsecond"] = groups["microsecond"].ljust(5, "0")
 
         kwargs = {k: int(v) for k, v in groups.items() if v is not None}
         try:
