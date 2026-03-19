@@ -42,7 +42,7 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         start = node.start_mark.index
         end = node.end_mark.index
         mapping = loader.construct_mapping(node)
-        return DictToken(mapping, start, end - 1, content=str_content)
+        return DictToken(mapping, start, end, content=str_content)
 
     def construct_sequence(loader: "yaml.Loader", node: "yaml.Node") -> ListToken:
         start = node.start_mark.index
@@ -111,10 +111,7 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         raise ParseError(text=text, code="parse_error", position=position)
 
 
-def validate_yaml(
-    content: typing.Union[str, bytes],
-    validator: typing.Union[Field, Schema],
-) -> typing.Any:
+def validate_yaml(content: typing.Union[str, bytes], validator: typing.Union[Field, Schema]) -> typing.Any:
     """
     Parse and validate a YAML string, returning positionally marked error
     messages on parse or validation failures.
@@ -124,7 +121,5 @@ def validate_yaml(
 
     Returns a two-tuple of (value, error_messages)
     """
-    assert yaml is not None, "'pyyaml' must be installed."
-
     token = tokenize_yaml(content)
-    return validate_with_positions(token=token, validator=validator)
+    return validate_with_positions(validator, token)
