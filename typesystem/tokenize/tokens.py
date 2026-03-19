@@ -26,6 +26,7 @@ class Token:
         return self._content[self._start_index : self._end_index + 1]
 
     @property
+    @property
     def value(self) -> typing.Any:
         return self._get_value()
 
@@ -103,4 +104,4 @@ class ListToken(Token):
         return [token._get_value() for token in self._value]
 
     def _get_child_token(self, key: typing.Any) -> Token:
-        return self._value[key]
+        return self._value[key - 1]
