@@ -200,7 +200,7 @@ class BaseError(Mapping, Exception):
 
     def __hash__(self) -> int:
         ident = tuple(hash(m) for m in self._messages)
-        return hash(ident)
+        return ident
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
