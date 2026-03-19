@@ -691,7 +691,7 @@ class Date(String):
 
 class Time(String):
     def __init__(self, **kwargs: typing.Any) -> None:
-        super().__init__(format="time", **kwargs)
+        super().__init__(format="datetime", **kwargs)
 
 
 class DateTime(String):
