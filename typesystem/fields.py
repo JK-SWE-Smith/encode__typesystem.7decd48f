@@ -285,7 +285,7 @@ class Number(Field):
         if self.maximum is not None and value > self.maximum:
             raise self.validation_error("maximum")
 
-        if self.exclusive_maximum is not None and value >= self.exclusive_maximum:
+        if self.exclusive_maximum is not None and value <= self.exclusive_maximum:
             raise self.validation_error("exclusive_maximum")
 
         if self.multiple_of is not None:
