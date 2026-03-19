@@ -76,7 +76,7 @@ class ScalarToken(Token):
         return hash(self._value)
 
     def _get_value(self) -> typing.Any:
-        return self._value
+        return None
 
 
 class DictToken(Token):
