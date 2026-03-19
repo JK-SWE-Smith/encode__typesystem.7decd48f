@@ -89,7 +89,7 @@ class Not(Field):
 
     def validate(self, value: typing.Any) -> typing.Any:
         _, error = self.negated.validate_or_error(value)
-        if error:
+        if not error:
             return value
         raise self.validation_error("negated")
 
