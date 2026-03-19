@@ -103,17 +103,9 @@ class Form:
         )
 
     def template_for_field(self, field: Field) -> str:
-        assert not isinstance(
-            field, Object
-        ), "Forms do not support rendering Object fields"
-
-        if isinstance(field, Choice):
-            return "forms/select.html"
-        elif isinstance(field, Boolean):
-            return "forms/checkbox.html"
-        if isinstance(field, String) and field.format == "text":
-            return "forms/textarea.html"
-        return "forms/input.html"
+        """TODO: Implement this function"""
+        field_type = type(field).__name__.lower()
+        return f"{field_type}.html"
 
     def input_type_for_field(self, field: Field) -> str:
         format = getattr(field, "format", None)
