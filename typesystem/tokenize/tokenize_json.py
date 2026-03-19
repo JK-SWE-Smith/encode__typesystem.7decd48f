@@ -156,10 +156,11 @@ def _make_scanner(
 
 
 class _TokenizingDecoder(JSONDecoder):
-    def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
-        content = kwargs.pop("content")
-        super().__init__(*args, **kwargs)
-        self.scan_once = _make_scanner(self, content)
+
+    def __init__(self, *args: typing.Any, content: str = "", **kwargs: typing.Any) -> None:
+        """TODO: Implement this function"""
+        scanner = _make_scanner(self, content)
+        super().__init__(*args, scanner=scanner, **kwargs)
 
 
 def tokenize_json(content: typing.Union[str, bytes]) -> Token:
