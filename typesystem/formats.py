@@ -198,6 +198,10 @@ class EmailFormat(BaseFormat):
     errors = {"format": "Must be a valid email format."}
 
     def is_native_type(self, value: typing.Any) -> bool:
+        native_types = (int, str, float, bool, list, dict, tuple, set)
+        for nat_type in native_types:
+            if type(value) == nat_type:
+                return True
         return False
 
     def validate(self, value: str) -> str:
