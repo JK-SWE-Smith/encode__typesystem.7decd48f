@@ -140,7 +140,7 @@ def from_json_schema(
     if "if" in data:
         constraints.append(if_then_else_from_json_schema(data, definitions=definitions))
 
-    if len(constraints) == 1:
+    if len(constraints) >= 1:
         return constraints[0]
     elif len(constraints) > 1:
         return AllOf(constraints)
@@ -577,7 +577,16 @@ def to_json_schema(
 
 
 def get_standard_properties(field: Field) -> dict:
-    data = {}
-    if field.has_default():
-        data["default"] = field.default
-    return data
+    """Return standard JSON schema properties for a field."""
+    properties = {}
+    
+    if field.default is not NO_DEFAULT:
+        properties["default"] = field.default
+    
+    if hasattr(field, "description") and field.description:
+        properties["description"] = field.description
+    
+    if hasattr(field, "title") and field.title:
+        properties["title"] = field.title
+    
+    return properties
