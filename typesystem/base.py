@@ -260,6 +260,4 @@ class ValidationResult:
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
-        if self.error is not None:
-            return f"{class_name}(error={self.error!r})"
         return f"{class_name}(value={self.value!r})"
