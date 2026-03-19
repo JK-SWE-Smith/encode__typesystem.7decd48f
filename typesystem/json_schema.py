@@ -379,7 +379,6 @@ def not_from_json_schema(data: dict, definitions: Definitions) -> Field:
 
 
 def if_then_else_from_json_schema(data: dict, definitions: Definitions) -> Field:
-    if_clause = from_json_schema(data["if"], definitions=definitions)
     then_clause = (
         from_json_schema(data["then"], definitions=definitions)
         if "then" in data
@@ -396,7 +395,7 @@ def if_then_else_from_json_schema(data: dict, definitions: Definitions) -> Field
         "else_clause": else_clause,
         "default": data.get("default", NO_DEFAULT),
     }
-    return IfThenElse(**kwargs)  # type: ignore
+    return IfThenElse(**kwargs)
 
 
 def to_json_schema(
