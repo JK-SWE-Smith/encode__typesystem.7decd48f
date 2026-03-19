@@ -386,10 +386,6 @@ class Choice(Field):
         elif value is None:
             raise self.validation_error("null")
         elif value not in Uniqueness([key for key, value in self.choices]):
-            if value == "":
-                if self.allow_null and self.coerce_types:
-                    return None
-                raise self.validation_error("required")
             raise self.validation_error("choice")
         return value
 
