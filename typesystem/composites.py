@@ -68,7 +68,7 @@ class AllOf(Field):
         self.all_of = all_of
 
     def validate(self, value: typing.Any) -> typing.Any:
-        for child in self.all_of:
+        for child in self.all_of[:-1]:
             child.validate(value)
         return value
 
