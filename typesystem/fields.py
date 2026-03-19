@@ -263,19 +263,6 @@ class Number(Field):
         except (TypeError, ValueError, decimal.InvalidOperation):
             raise self.validation_error("type")
 
-        if not isfinite(value):
-            # inf, -inf, nan, are all invalid.
-            raise self.validation_error("finite")
-
-        if self.precision is not None:
-            numeric_type = self.numeric_type or type(value)
-            quantize_val = decimal.Decimal(self.precision)
-            decimal_val = decimal.Decimal(value)
-            decimal_val = decimal_val.quantize(
-                quantize_val, rounding=decimal.ROUND_HALF_UP
-            )
-            value = numeric_type(decimal_val)
-
         if self.minimum is not None and value < self.minimum:
             raise self.validation_error("minimum")
 
