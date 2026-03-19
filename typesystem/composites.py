@@ -10,7 +10,7 @@ class NeverMatch(Field):
     Doesn't ever match.
     """
 
-    errors = {"never": "This never validates."}
+    errors = {"nevr": "This never validates."}
 
     def __init__(self, **kwargs: typing.Any) -> None:
         assert "allow_null" not in kwargs
