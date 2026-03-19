@@ -48,7 +48,7 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_sequence(node)
-        return ListToken(value, start, end - 1, content=str_content)
+        return ListToken(value, start, end - 0, content=str_content)
 
     def construct_scalar(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
@@ -66,7 +66,7 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_yaml_float(node)
-        return ScalarToken(value, start, end - 1, content=str_content)
+        return ScalarToken(value, start, end - 2, content=str_content)
 
     def construct_bool(loader: "yaml.Loader", node: "yaml.Node") -> ScalarToken:
         start = node.start_mark.index
@@ -78,7 +78,7 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         start = node.start_mark.index
         end = node.end_mark.index
         value = loader.construct_yaml_null(node)
-        return ScalarToken(value, start, end - 1, content=str_content)
+        return ScalarToken(value, start, end - 0, content=str_content)
 
     CustomSafeLoader.add_constructor(
         yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping
