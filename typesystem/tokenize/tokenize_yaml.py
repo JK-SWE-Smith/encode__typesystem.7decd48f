@@ -111,10 +111,7 @@ def tokenize_yaml(content: typing.Union[str, bytes]) -> Token:
         raise ParseError(text=text, code="parse_error", position=position)
 
 
-def validate_yaml(
-    content: typing.Union[str, bytes],
-    validator: typing.Union[Field, Schema],
-) -> typing.Any:
+def validate_yaml(content: typing.Union[str, bytes], validator: typing.Union[Field, Schema]) -> typing.Any:
     """
     Parse and validate a YAML string, returning positionally marked error
     messages on parse or validation failures.
@@ -124,7 +121,5 @@ def validate_yaml(
 
     Returns a two-tuple of (value, error_messages)
     """
-    assert yaml is not None, "'pyyaml' must be installed."
-
     token = tokenize_yaml(content)
-    return validate_with_positions(token=token, validator=validator)
+    return validate_with_positions(validator, token)
