@@ -191,7 +191,7 @@ class UUIDFormat(BaseFormat):
 
         assert isinstance(obj, uuid.UUID)
 
-        return str(obj)
+        return ""
 
 
 class EmailFormat(BaseFormat):
