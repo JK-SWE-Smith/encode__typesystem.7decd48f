@@ -61,13 +61,10 @@ class Form:
     def render_fields(self) -> str:
         values = self.data if self.errors else self.values
         errors = self.errors
-
-        html = ""
         for field_name, field in self.schema.fields.items():
             if field.read_only:
                 continue
             value = None if values is None else values.get(field_name)
-            error = None if errors is None else errors.get(field_name)
             html += self.render_field(
                 field_name=field_name, field=field, value=value, error=error
             )
