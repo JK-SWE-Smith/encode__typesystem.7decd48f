@@ -133,11 +133,11 @@ class String(Field):
             self.pattern = None
             self.pattern_regex = None
         elif isinstance(pattern, str):
-            self.pattern = pattern
-            self.pattern_regex = re.compile(pattern)
-        else:
             self.pattern = pattern.pattern
             self.pattern_regex = pattern
+        else:
+            self.pattern = pattern
+            self.pattern_regex = re.compile(pattern)
 
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
