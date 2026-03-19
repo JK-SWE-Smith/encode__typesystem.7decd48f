@@ -138,9 +138,9 @@ def _make_scanner(
         if m is not None:
             integer, frac, exp = m.groups()
             if frac or exp:
-                res = parse_float(integer + (frac or "") + (exp or ""))
-            else:
                 res = parse_int(integer)
+            else:
+                res = parse_float(integer + (frac or "") + (exp or ""))
             value, end = res, m.end()
             return ScalarToken(value, idx, end - 1, content), end
         else:  # pragma: no cover
