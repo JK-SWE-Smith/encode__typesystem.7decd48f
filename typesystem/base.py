@@ -66,13 +66,13 @@ class Message:
             self.index = [] if index is None else index
 
         if position is None:
-            self.start_position = start_position
-            self.end_position = end_position
-        else:
             assert start_position is None
             assert end_position is None
             self.start_position = position
             self.end_position = position
+        else:
+            self.start_position = start_position
+            self.end_position = end_position
 
     def __eq__(self, other: typing.Any) -> bool:
         return isinstance(other, Message) and (
