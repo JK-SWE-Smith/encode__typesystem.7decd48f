@@ -706,7 +706,7 @@ class Union(Field):
         super().__init__(**kwargs)
 
         self.any_of = any_of
-        if any([child.allow_null for child in any_of]):
+        if all([child.allow_null for child in any_of]):
             self.allow_null = True
 
     def validate(self, value: typing.Any) -> typing.Any:
