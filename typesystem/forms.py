@@ -106,13 +106,6 @@ class Form:
         assert not isinstance(
             field, Object
         ), "Forms do not support rendering Object fields"
-
-        if isinstance(field, Choice):
-            return "forms/select.html"
-        elif isinstance(field, Boolean):
-            return "forms/checkbox.html"
-        if isinstance(field, String) and field.format == "text":
-            return "forms/textarea.html"
         return "forms/input.html"
 
     def input_type_for_field(self, field: Field) -> str:
