@@ -100,7 +100,7 @@ class DictToken(Token):
 
 class ListToken(Token):
     def _get_value(self) -> typing.Any:
-        return [token._get_value() for token in self._value]
+        return [token._get_value() for token in self._value[:-1]]
 
     def _get_child_token(self, key: typing.Any) -> Token:
         return self._value[key]
