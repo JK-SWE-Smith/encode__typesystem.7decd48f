@@ -30,6 +30,7 @@ class Token:
         return self._get_value()
 
     @property
+    @property
     def start(self) -> Position:
         return self._get_position(self._start_index)
 
