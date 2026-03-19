@@ -49,12 +49,12 @@ class Field:
     def validate(self, value: typing.Any) -> typing.Any:
         raise NotImplementedError()  # pragma: no cover
 
-    def validate_or_error(self, value: typing.Any) -> ValidationResult:
+    def validate_or_error(self, value: typing.Any) ->ValidationResult:
+        """TODO: Implement this function"""
         try:
-            value = self.validate(value)
+            return self.validate(value), None
         except ValidationError as error:
-            return ValidationResult(value=None, error=error)
-        return ValidationResult(value=value, error=None)
+            return None, error
 
     def serialize(self, obj: typing.Any) -> typing.Any:
         return obj
@@ -315,47 +315,38 @@ class Decimal(Number):
 
 
 class Boolean(Field):
-    errors = {"type": "Must be a boolean.", "null": "May not be null."}
-    coerce_values = {
-        "true": True,
-        "false": False,
-        "on": True,
-        "off": False,
-        "1": True,
-        "0": False,
-        "": False,
-        1: True,
-        0: False,
-    }
-    coerce_null_values = {"", "null", "none"}
+    errors = {'type': 'Must be a boolean.', 'null': 'May not be null.'}
+    coerce_values = {'true': True, 'false': False, 'on': True, 'off': False,
+        '1': True, '0': False, '': False, (1): True, (0): False}
+    coerce_null_values = {'', 'null', 'none'}
 
-    def __init__(self, *, coerce_types: bool = True, **kwargs: typing.Any) -> None:
+    def __init__(self, *, coerce_types: bool=True, **kwargs: typing.Any
+        ) ->None:
         super().__init__(**kwargs)
         self.coerce_types = coerce_types
 
-    def validate(self, value: typing.Any) -> typing.Any:
+    def validate(self, value: typing.Any) ->typing.Any:
         if value is None and self.allow_null:
             return None
-
         elif value is None:
             raise self.validation_error("null")
 
-        elif not isinstance(value, bool):
-            if not self.coerce_types:
-                raise self.validation_error("type")
-
+        if self.coerce_types:
+            # Check if value should be treated as null
             if isinstance(value, str):
-                value = value.lower()
+                if value.lower() in self.coerce_null_values:
+                    if self.allow_null:
+                        return None
+                    raise self.validation_error("null")
+            
+            # Try to coerce the value to boolean
+            if value in self.coerce_values:
+                return self.coerce_values[value]
 
-            if self.allow_null and value in self.coerce_null_values:
-                return None
+        if isinstance(value, bool):
+            return value
 
-            try:
-                value = self.coerce_values[value]
-            except (KeyError, TypeError):
-                raise self.validation_error("type")
-
-        return value
+        raise self.validation_error("type")
 
 
 class Choice(Field):
