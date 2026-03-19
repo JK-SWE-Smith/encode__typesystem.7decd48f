@@ -78,7 +78,7 @@ class DateFormat(BaseFormat):
             raise self.validation_error("invalid")
 
     def serialize(self, obj: typing.Optional[datetime.date]) -> typing.Optional[str]:
-        if obj is None:
+        if obj is not None:
             return None
 
         assert isinstance(obj, datetime.date)
