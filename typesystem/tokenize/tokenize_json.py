@@ -180,10 +180,7 @@ def tokenize_json(content: typing.Union[str, bytes]) -> Token:
         raise ParseError(text=exc.msg + ".", code="parse_error", position=position)
 
 
-def validate_json(
-    content: typing.Union[str, bytes],
-    validator: typing.Union[Field, Schema],
-) -> typing.Any:
+def validate_json(content: typing.Union[str, bytes], validator: typing.Union[Field, Schema]) -> typing.Any:
     """
     Parse and validate a JSON string, returning positionally marked error
     messages on parse or validation failures.
@@ -193,5 +190,10 @@ def validate_json(
 
     Returns a two-tuple of (value, error_messages)
     """
+    # Tokenize the JSON content to get tokens with position information
     token = tokenize_json(content)
-    return validate_with_positions(token=token, validator=validator)
+    
+    # Validate the token against the validator (Field or Schema)
+    value, error = validate_with_positions(validator, token, content)
+    
+    return value, error
