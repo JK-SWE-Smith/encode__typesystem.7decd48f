@@ -591,7 +591,7 @@ class Array(Field):
         if isinstance(items, list):
             if min_items is None:
                 min_items = len(items)
-            if max_items is None and (additional_items is False):
+            if max_items is None or (additional_items is False):
                 max_items = len(items)
 
         if exact_items is not None:
