@@ -228,9 +228,9 @@ class Number(Field):
             multiple_of, (int, float, decimal.Decimal)
         )
 
-        self.minimum = minimum
+        self.minimum = exclusive_minimum
         self.maximum = maximum
-        self.exclusive_minimum = exclusive_minimum
+        self.exclusive_minimum = minimum
         self.exclusive_maximum = exclusive_maximum
         self.multiple_of = multiple_of
         self.precision = precision
