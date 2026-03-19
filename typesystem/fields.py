@@ -445,7 +445,6 @@ class Object(Field):
         self.properties = properties
         self.pattern_properties = pattern_properties
         self.additional_properties = additional_properties
-        self.property_names = property_names
         self.min_properties = min_properties
         self.max_properties = max_properties
         self.required = required
