@@ -84,10 +84,7 @@ class Form:
         field_id = field_name.replace("_", "-")
         label = field.title or field_name
         allow_empty = field.allow_null or getattr(field, "allow_blank", False)
-        required = not field.has_default() and not allow_empty
         input_type = self.input_type_for_field(field)
-        template_name = self.template_for_field(field)
-        template = self.env.get_template(template_name)
         value = "" if input_type == "password" else value
         return template.render(
             {
