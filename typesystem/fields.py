@@ -721,9 +721,6 @@ class Union(Field):
             if error is None:
                 return validated
             else:
-                # If a child returned anything other than a type error, then
-                # it is a candidate for returning as the primary error.
-                messages = error.messages()
                 if (
                     len(messages) != 1
                     or messages[0].code != "type"
