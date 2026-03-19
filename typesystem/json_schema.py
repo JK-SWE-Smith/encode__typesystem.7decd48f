@@ -115,9 +115,6 @@ def from_json_schema(
 
     if definitions is None:
         definitions = Definitions()
-        for key, value in data.get("components", {}).get("schemas", {}).items():
-            ref = f"#/components/schemas/{key}"
-            definitions[ref] = from_json_schema(value, definitions=definitions)
 
     if "$ref" in data:
         return ref_from_json_schema(data, definitions=definitions)
