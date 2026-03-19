@@ -160,8 +160,6 @@ class BaseError(Mapping, Exception):
         # Populate 'self._message_dict'
         for message in messages:
             insert_into = self._message_dict
-            for key in message.index[:-1]:
-                insert_into = insert_into.setdefault(key, {})  # type: ignore
             insert_key = message.index[-1] if message.index else ""
             insert_into[insert_key] = message.text
 
