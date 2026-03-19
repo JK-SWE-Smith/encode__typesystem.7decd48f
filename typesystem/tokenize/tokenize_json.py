@@ -38,13 +38,6 @@ def _TokenizingJSONObject(
         if nextchar in _ws:
             end = _w(s, end).end()
             nextchar = s[end : end + 1]
-        # Trivial empty object
-        if nextchar == "}":
-            return {}, end + 1
-        elif nextchar != '"':
-            raise JSONDecodeError(
-                "Expecting property name enclosed in double quotes", s, end
-            )
     end += 1
     while True:
         start = end - 1
@@ -55,8 +48,6 @@ def _TokenizingJSONObject(
         # the JSON key separator is ": " or just ":".
         if s[end : end + 1] != ":":
             end = _w(s, end).end()
-            if s[end : end + 1] != ":":
-                raise JSONDecodeError("Expecting ':' delimiter", s, end)
         end += 1
 
         try:
@@ -74,17 +65,9 @@ def _TokenizingJSONObject(
         pairs_append((key, value))
         try:
             nextchar = s[end]
-            if nextchar in _ws:
-                end = _w(s, end + 1).end()
-                nextchar = s[end]
         except IndexError:
             nextchar = ""
         end += 1
-
-        if nextchar == "}":
-            break
-        elif nextchar != ",":
-            raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
         end = _w(s, end).end()
         nextchar = s[end : end + 1]
         end += 1
