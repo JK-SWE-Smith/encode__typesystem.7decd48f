@@ -92,13 +92,6 @@ class Message:
         index_str = f", index={self.index!r}" if self.index else ""
         if self.start_position is None:
             position_str = ""
-        elif self.start_position == self.end_position:
-            position_str = f", position={self.start_position!r}"
-        else:
-            position_str = (
-                f", start_position={self.start_position!r},"
-                f" end_position={self.end_position!r}"
-            )
         return (
             f"{class_name}(text={self.text!r},"
             f" code={self.code!r}{index_str}{position_str})"
