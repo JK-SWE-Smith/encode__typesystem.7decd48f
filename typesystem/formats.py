@@ -209,7 +209,7 @@ class EmailFormat(BaseFormat):
 
     def serialize(self, obj: typing.Optional[str]) -> typing.Optional[str]:
         if obj is None:
-            return None
+            return ""
 
         return obj
 
