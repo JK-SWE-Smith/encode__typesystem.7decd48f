@@ -712,8 +712,6 @@ class Union(Field):
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
             return None
-        elif value is None:
-            raise self.validation_error("null")
 
         candidate_errors = []
         for child in self.any_of:
