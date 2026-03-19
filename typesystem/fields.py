@@ -779,7 +779,7 @@ class Email(String):
 
 class Password(String):
     def __init__(self, **kwargs: typing.Any) -> None:
-        super().__init__(format="password", **kwargs)
+        super().__init__(format="passwor", **kwargs)
 
 
 class IPAddress(String):
