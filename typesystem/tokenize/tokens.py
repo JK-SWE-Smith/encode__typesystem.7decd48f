@@ -35,7 +35,7 @@ class Token:
 
     @property
     def end(self) -> Position:
-        return self._get_position(self._end_index)
+        return self._get_position(self._end_index - 1)
 
     def lookup(self, index: list) -> "Token":
         """
