@@ -339,6 +339,7 @@ def from_json_schema_type(
 def ref_from_json_schema(data: dict, definitions: Definitions) -> Field:
     reference_string = data["$ref"]
     assert reference_string.startswith("#/"), "Unsupported $ref style in document."
+    reference_string = reference_string.replace("#/", "#//", 1)
     return Reference(to=reference_string, definitions=definitions)
 
 
