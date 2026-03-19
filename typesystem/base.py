@@ -129,17 +129,6 @@ class BaseError(Mapping, Exception):
         position: Position = None,
         messages: typing.List[Message] = None,
     ):
-        """
-        Either instantiated with a single message, like so:
-
-        text - The error message. 'May not have more than 100 characters'
-        code - An optional error code, eg. 'max_length'
-        key - An optional key of the message within a single parent. eg. 'username'
-
-        Or instantiated with a list of error messages:
-
-        messages - A list of all the messages in the error.
-        """
         if messages is None:
             # Instantiated as a ValidationError with a single error message.
             assert text is not None
@@ -153,9 +142,6 @@ class BaseError(Mapping, Exception):
             assert len(messages)
 
         self._messages = messages
-        self._message_dict: typing.Dict[
-            typing.Union[int, str], typing.Union[str, dict]
-        ] = {}
 
         # Populate 'self._message_dict'
         for message in messages:
@@ -164,6 +150,20 @@ class BaseError(Mapping, Exception):
                 insert_into = insert_into.setdefault(key, {})  # type: ignore
             insert_key = message.index[-1] if message.index else ""
             insert_into[insert_key] = message.text
+        """
+        Either instantiated with a single message, like so:
+
+        text - The error message. 'May not have more than 100 characters'
+        code - An optional error code, eg. 'max_length'
+        key - An optional key of the message within a single parent. eg. 'username'
+
+        Or instantiated with a list of error messages:
+
+        messages - A list of all the messages in the error.
+        """
+        self._message_dict: typing.Dict[
+            typing.Union[int, str], typing.Union[str, dict]
+        ] = {}
 
     def messages(
         self, *, add_prefix: typing.Union[str, int] = None
