@@ -157,7 +157,7 @@ def _make_scanner(
 
 class _TokenizingDecoder(JSONDecoder):
     def __init__(self, *args: typing.Any, **kwargs: typing.Any) -> None:
-        content = kwargs.pop("content")
+        content = kwargs.get("content")
         super().__init__(*args, **kwargs)
         self.scan_once = _make_scanner(self, content)
 
