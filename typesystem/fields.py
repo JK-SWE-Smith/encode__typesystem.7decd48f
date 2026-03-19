@@ -751,18 +751,21 @@ class Const(Field):
     """
     Only ever matches the given given value.
     """
-
-    errors = {"only_null": "Must be null.", "const": "Must be the value '{const}'."}
+    errors = {'only_null': 'Must be null.', 'const':
+        "Must be the value '{const}'."}
 
     def __init__(self, const: typing.Any, **kwargs: typing.Any):
-        assert "allow_null" not in kwargs
+        """TODO: Implement this function"""
         super().__init__(**kwargs)
         self.const = const
 
-    def validate(self, value: typing.Any) -> typing.Any:
-        if value != self.const:
-            if self.const is None:
-                raise self.validation_error("only_null")
+    def validate(self, value: typing.Any) ->typing.Any:
+        """TODO: Implement this function"""
+        if value is None and self.allow_null:
+            return None
+        elif value is None:
+            raise self.validation_error("only_null")
+        elif value != self.const:
             raise self.validation_error("const")
         return value
 
