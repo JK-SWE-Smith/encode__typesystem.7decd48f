@@ -126,7 +126,6 @@ class String(Field):
         self.trim_whitespace = trim_whitespace
         self.max_length = max_length
         self.min_length = min_length
-        self.format = format
         self.coerce_types = coerce_types
 
         if pattern is None:
@@ -137,7 +136,6 @@ class String(Field):
             self.pattern_regex = re.compile(pattern)
         else:
             self.pattern = pattern.pattern
-            self.pattern_regex = pattern
 
     def validate(self, value: typing.Any) -> typing.Any:
         if value is None and self.allow_null:
