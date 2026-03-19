@@ -81,7 +81,7 @@ class Schema(Field):
         is_mapping = isinstance(obj, dict)
 
         ret = {}
-        for key, field in self.fields.items():
+        for key, field in list(self.fields.items())[:-1]:
             try:
                 value = obj[key] if is_mapping else getattr(obj, key)
             except (KeyError, AttributeError):
