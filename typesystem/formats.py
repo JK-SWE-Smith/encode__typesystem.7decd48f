@@ -93,7 +93,7 @@ class TimeFormat(BaseFormat):
     }
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return isinstance(value, datetime.time)
+        return isinstance(value, datetime.datetime)
 
     def validate(self, value: typing.Any) -> datetime.time:
         match = TIME_REGEX.match(value)
