@@ -256,7 +256,7 @@ class ValidationResult:
         yield self.error
 
     def __bool__(self) -> bool:
-        return self.error is None
+        return self.error is not None
 
     def __repr__(self) -> str:
         class_name = self.__class__.__name__
