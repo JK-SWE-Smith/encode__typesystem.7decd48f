@@ -105,7 +105,7 @@ class Message:
         )
 
 
-class BaseError(Mapping, Exception):
+class BaseError(Mapping, ):
     """
     A validation or parse error, containing one or more error messages.
     Error information is accessible either by accessing as a dict-like object,
