@@ -156,16 +156,16 @@ def type_from_json_schema(data: dict, definitions: Definitions) -> Field:
     if len(type_strings) > 1:
         items = [
             from_json_schema_type(
-                data, type_string=type_string, allow_null=False, definitions=definitions
+                data, type_string=type_string, allow_null=allow_null, definitions=definitions
             )
             for type_string in type_strings
         ]
-        return Union(any_of=items, allow_null=allow_null)
+        return Union(any_of=items, allow_null=False)
 
     if len(type_strings) == 0:
         return {True: Const(None), False: NeverMatch()}[allow_null]
 
-    type_string = type_strings.pop()
+    type_string = type_strings[0]
     return from_json_schema_type(
         data, type_string=type_string, allow_null=allow_null, definitions=definitions
     )
