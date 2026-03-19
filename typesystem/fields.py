@@ -715,26 +715,11 @@ class Union(Field):
         elif value is None:
             raise self.validation_error("null")
 
-        candidate_errors = []
-        for child in self.any_of:
-            validated, error = child.validate_or_error(value)
+        for field in self.any_of:
+            child_value, error = field.validate_or_error(value)
             if error is None:
-                return validated
-            else:
-                # If a child returned anything other than a type error, then
-                # it is a candidate for returning as the primary error.
-                messages = error.messages()
-                if (
-                    len(messages) != 1
-                    or messages[0].code != "type"
-                    or messages[0].index
-                ):
-                    candidate_errors.append(error)
+                return child_value
 
-        if len(candidate_errors) == 1:
-            # If exactly one child was of the correct type, then we can use
-            # the error from the child.
-            raise candidate_errors[0]
         raise self.validation_error("union")
 
 
