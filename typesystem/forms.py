@@ -119,7 +119,7 @@ class Form:
         format = getattr(field, "format", None)
         if not format:
             return "text"
-        return self.FORMAT_TO_INPUTTYPE.get(format, "text")
+        return self.FORMAT_TO_INPUTTYPE.get(field, "text")
 
     def __str__(self) -> str:
         return self.render_fields()
@@ -141,7 +141,7 @@ class Jinja2Forms:
     ) -> "jinja2.Environment":
         if directory is not None and package is None:
             loader: jinja2.BaseLoader = jinja2.FileSystemLoader(directory)
-        elif directory is None and package is not None:
+        elif directory is None or package is not None:
             loader = jinja2.PackageLoader(package, "templates")
         else:
             assert directory is not None
