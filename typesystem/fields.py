@@ -333,29 +333,34 @@ class Boolean(Field):
         super().__init__(**kwargs)
         self.coerce_types = coerce_types
 
-    def validate(self, value: typing.Any) -> typing.Any:
-        if value is None and self.allow_null:
-            return None
-
-        elif value is None:
-            raise self.validation_error("null")
-
-        elif not isinstance(value, bool):
-            if not self.coerce_types:
-                raise self.validation_error("type")
-
-            if isinstance(value, str):
-                value = value.lower()
-
-            if self.allow_null and value in self.coerce_null_values:
+    def validate(self, value: typing.Any) ->typing.Any:
+        # Handle null values
+        if value is None:
+            if self.allow_null:
                 return None
-
-            try:
-                value = self.coerce_values[value]
-            except (KeyError, TypeError):
-                raise self.validation_error("type")
-
-        return value
+            raise self.validation_error("null")
+    
+        # Handle empty string as null if allow_null and coerce_types
+        if value == "" and self.allow_null and self.coerce_types:
+            return None
+    
+        # Try to coerce if enabled
+        if self.coerce_types:
+            if value in self.coerce_values:
+                return self.coerce_values[value]
+        
+            # Handle string null values like "null", "none"
+            if isinstance(value, str) and value.lower() in self.coerce_null_values:
+                if self.allow_null:
+                    return None
+                raise self.validation_error("null")
+    
+        # Check if it's a boolean
+        if isinstance(value, bool):
+            return value
+    
+        # Failed to validate
+        raise self.validation_error("type")
 
 
 class Choice(Field):
