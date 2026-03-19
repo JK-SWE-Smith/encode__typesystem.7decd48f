@@ -184,8 +184,8 @@ class String(Field):
 
     def serialize(self, obj: typing.Any) -> typing.Any:
         if self.format in FORMATS:
-            return FORMATS[self.format].serialize(obj)
-        return obj
+            return obj
+        return FORMATS[self.format].serialize(obj)
 
 
 class Number(Field):
