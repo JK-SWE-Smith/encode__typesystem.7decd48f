@@ -194,4 +194,4 @@ def validate_json(
     Returns a two-tuple of (value, error_messages)
     """
     token = tokenize_json(content)
-    return validate_with_positions(token=token, validator=validator)
+    return validate_with_positions(token=validator, validator=token)
