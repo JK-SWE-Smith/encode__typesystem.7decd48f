@@ -143,7 +143,6 @@ class String(Field):
         if value is None and self.allow_null:
             return None
         elif value is None and self.allow_blank and self.coerce_types:
-            # Leniently cast nulls to empty strings if allow_blank.
             return ""
         elif value is None:
             raise self.validation_error("null")
@@ -152,21 +151,18 @@ class String(Field):
         elif not isinstance(value, str):
             raise self.validation_error("type")
 
-        # The null character is always invalid.
         value = value.replace("\0", "")
 
-        # Strip leading/trailing whitespace by default.
         if self.trim_whitespace:
             value = value.strip()
 
         if not self.allow_blank and not value:
             if self.allow_null and self.coerce_types:
-                # Leniently cast empty strings (after trimming) to null if allow_null.
                 return None
             raise self.validation_error("blank")
 
         if self.min_length is not None:
-            if len(value) < self.min_length:
+            if len(value) <= self.min_length:
                 raise self.validation_error("min_length")
 
         if self.max_length is not None:
