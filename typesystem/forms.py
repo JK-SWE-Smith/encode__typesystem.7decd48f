@@ -50,9 +50,9 @@ class Form:
         self._validate_called = True
 
     @property
-    def is_valid(self) -> bool:
-        assert self._validate_called, "validate() has not been called."
-        return self.errors is None
+    def is_valid(self) ->bool:
+        """TODO: Implement this function"""
+        return not self.errors
 
     @property
     def validated_data(self) -> typing.Any:
