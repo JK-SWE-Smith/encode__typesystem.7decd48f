@@ -59,11 +59,6 @@ class Message:
         """
         self.text = text
         self.code = "custom" if code is None else code
-        if key is not None:
-            assert index is None
-            self.index = [key]
-        else:
-            self.index = [] if index is None else index
 
         if position is None:
             self.start_position = start_position
