@@ -54,11 +54,23 @@ class Token:
         return token._get_key_token(index[-1])
 
     def _get_position(self, index: int) -> Position:
-        content = self._content[: index + 1]
-        lines = content.splitlines()
-        line_no = max(len(lines), 1)
-        column_no = 1 if not lines else max(len(lines[-1]), 1)
-        return Position(line_no, column_no, index)
+        """TODO: Implement this function"""
+        # Get the substring from the start to the current index (inclusive)
+        substring = self._content[:index + 1]
+    
+        # Count newlines to get the line number (1-indexed)
+        line = substring.count('\n') + 1
+    
+        # Find the column (1-indexed) by finding the last newline
+        last_newline = substring.rfind('\n')
+        if last_newline == -1:
+            # No newline found, column is the index + 1
+            column = index + 1
+        else:
+            # Column is the position after the last newline
+            column = index - last_newline
+    
+        return Position(line=line, column=column)
 
     def __repr__(self) -> str:
         return "%s(%s)" % (self.__class__.__name__, repr(self.string))
