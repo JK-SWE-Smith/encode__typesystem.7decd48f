@@ -63,10 +63,8 @@ class Field:
         return hasattr(self, "default")
 
     def get_default_value(self) -> typing.Any:
-        default = getattr(self, "default", None)
-        if callable(default):
-            return default()
-        return default
+        """TODO: Implement this function"""
+        return self.default
 
     def validation_error(self, code: str) -> ValidationError:
         text = self.get_error_text(code)
